@@ -196,7 +196,7 @@ async function renderHome(){const box=$('#cards');if(!box)return;const list=(awa
  list.forEach(d=>{const c=el('div','dc');c.innerHTML=`<div class="th" style="background-image:url(${d.thumb||''})"></div><div class="in"><div class="nm"></div><small>${new Date(d.updated).toLocaleString(lang==='bn'?'bn-BD':'en-GB')}</small><div class="row"><button class="btn sm o">${T('খুলুন','Open')}</button><button class="btn sm x">${T('মুছুন','Delete')}</button></div></div>`;
   c.querySelector('.nm').textContent=d.name;c.querySelector('.th').onclick=c.querySelector('.o').onclick=()=>openDoc(d);
   c.querySelector('.x').onclick=async()=>{if(confirm(T('এটি মুছে ফেলবেন?','Delete this?'))){await store('docs','readwrite',s=>s.delete(d.id));renderHome()}};box.appendChild(c)})}
-function showHome(){if(dirty&&!confirm(T('সেভ না করা পরিবর্তন হারিয়ে যাবে। হোমে যাবেন?','Unsaved changes will be lost. Go home?')))return;dirty=false;location.href='/'}
+function showHome(){if(dirty&&!confirm(T('সেভ না করা পরিবর্তন হারিয়ে যাবে। হোমে যাবেন?','Unsaved changes will be lost. Go home?')))return;dirty=false;location.href=lang==='en'?'/en/':'/'}
 /* ---------- open ---------- */
 async function newFile(f){if(!f)return;if(!/pdf$/i.test(f.type+f.name)){toast(T('PDF ফাইল দিন','Please choose a PDF'));return}
  openDoc({id:uid(),name:f.name.replace(/\.pdf$/i,'').replace(/-pdf-ghor$/,''),bytes:new Uint8Array(await f.arrayBuffer()),items:[],updated:Date.now()},true)}
@@ -366,7 +366,7 @@ async function build(){busy(T('ফাইল তৈরি হচ্ছে…','Pr
 const fname=()=>(D.name||'document').replace(/[\\/:*?"<>|]/g,'_')+'-pdf-ghor.pdf';
 $('#bDown').onclick=async()=>{try{const b=await build(),a=el('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));a.download=fname();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}catch(e){console.error(e);toast(T('ডাউনলোড ফাইল তৈরি হয়নি','Could not create file'))}};
 $('#bPrint').onclick=async()=>{try{const b=await build(),u=URL.createObjectURL(new Blob([b],{type:'application/pdf'})),f=el('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.src=u;f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(u)}},400);document.body.appendChild(f)}catch(e){toast(T('প্রিন্ট হয়নি','Print failed'))}};
-$('#bSave').onclick=save;$('#home').href='/';$('#home').onclick=e=>{if(D){e.preventDefault();showHome()}};
+$('#bSave').onclick=save;$('#home').href=lang==='en'?'/en/':'/';$('#home').onclick=e=>{if(D){e.preventDefault();showHome()}};
 /* ---------- misc events ---------- */
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;localStorage.setItem('pg-lang',lang);i18n();upd()});
 const drop=$('#drop');drop.onclick=()=>$('#fPdf').click();$('#fPdf').onchange=e=>{newFile(e.target.files[0]);e.target.value=''};
@@ -376,7 +376,8 @@ addEventListener('keydown',e=>{if(!D)return;const ed=document.activeElement&&(do
 $('#edV').addEventListener('scroll',()=>requestAnimationFrame(()=>{const c=curPage();if(c!==lastPg){lastPg=c;upd()}}));
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 fillFonts();loadFonts();i18n();
+const hb=document.querySelector('a.btn.ed[href="/"]');if(hb&&lang==='en')hb.href='/en/';
 const oq=new URLSearchParams(location.search).get('open');
-if(!oq)location.replace('/editor');else store('docs','readonly',s=>s.get(oq)).then(d=>{if(!d){toast(T('ফাইলটি পাওয়া যায়নি','File not found'));setTimeout(()=>location.replace('/editor'),1500);return}const isNew=!!d.tmp;delete d.tmp;openDoc(d,isNew)});
+if(!oq)location.replace(lang==='en'?'/en/editor':'/editor');else store('docs','readonly',s=>s.get(oq)).then(d=>{if(!d){toast(T('ফাইলটি পাওয়া যায়নি','File not found'));setTimeout(()=>location.replace(lang==='en'?'/en/editor':'/editor'),1500);return}const isNew=!!d.tmp;delete d.tmp;openDoc(d,isNew)});
 })();
 </script></body></html>
