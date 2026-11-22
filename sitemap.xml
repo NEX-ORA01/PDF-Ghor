@@ -10,6 +10,9 @@
   <url><loc>https://__DOMAIN__/rotate-pdf</loc></url>
   <url><loc>https://__DOMAIN__/pdf-page-number-watermark</loc></url>
   <url><loc>https://__DOMAIN__/compress-image</loc></url>
+  <url><loc>https://__DOMAIN__/image-to-kb</loc></url>
+  <url><loc>https://__DOMAIN__/passport-photo</loc></url>
+  <url><loc>https://__DOMAIN__/signature-resize</loc></url>
   <url><loc>https://__DOMAIN__/about</loc></url>
   <url><loc>https://__DOMAIN__/contact</loc></url>
   <url><loc>https://__DOMAIN__/privacy</loc></url>
