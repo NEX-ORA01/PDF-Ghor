@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.w3.org/2000/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://__DOMAIN__/</loc></url>
-  <url><loc>https://__DOMAIN__/tools.html</loc></url>
-  <url><loc>https://__DOMAIN__/jpg-to-pdf.html</loc></url>
-  <url><loc>https://__DOMAIN__/pdf-to-jpg.html</loc></url>
-  <url><loc>https://__DOMAIN__/merge-pdf.html</loc></url>
-  <url><loc>https://__DOMAIN__/split-pdf.html</loc></url>
-  <url><loc>https://__DOMAIN__/rotate-pdf.html</loc></url>
-  <url><loc>https://__DOMAIN__/pdf-page-number-watermark.html</loc></url>
-  <url><loc>https://__DOMAIN__/compress-image.html</loc></url>
-  <url><loc>https://__DOMAIN__/about.html</loc></url>
-  <url><loc>https://__DOMAIN__/contact.html</loc></url>
-  <url><loc>https://__DOMAIN__/privacy.html</loc></url>
+  <url><loc>https://__DOMAIN__/tools</loc></url>
+  <url><loc>https://__DOMAIN__/editor</loc></url>
+  <url><loc>https://__DOMAIN__/jpg-to-pdf</loc></url>
+  <url><loc>https://__DOMAIN__/pdf-to-jpg</loc></url>
+  <url><loc>https://__DOMAIN__/merge-pdf</loc></url>
+  <url><loc>https://__DOMAIN__/split-pdf</loc></url>
+  <url><loc>https://__DOMAIN__/rotate-pdf</loc></url>
+  <url><loc>https://__DOMAIN__/pdf-page-number-watermark</loc></url>
+  <url><loc>https://__DOMAIN__/compress-image</loc></url>
+  <url><loc>https://__DOMAIN__/about</loc></url>
+  <url><loc>https://__DOMAIN__/contact</loc></url>
+  <url><loc>https://__DOMAIN__/privacy</loc></url>
 </urlset>
