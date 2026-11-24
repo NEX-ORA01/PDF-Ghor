@@ -48,3 +48,10 @@ footer{background:#262a33;color:#fff;margin-top:70px;padding:44px 0 24px;border:
 html[lang=en] .hdi{gap:12px}
 html[lang=en] .hdi nav{gap:2px}
 @media(min-width:901px){html[lang=en] .hdi nav>a,html[lang=en] .ddb{padding:8px 9px;font-size:14px}}
+
+/* All tools dropdown: 2 columns on desktop */
+@media(min-width:901px){
+.dd:not(.cv)>.menu{width:500px;left:auto;right:0}
+.dd:not(.cv):hover>.menu,.dd:not(.cv).open>.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px}
+.dd:not(.cv)>.menu a:last-child{grid-column:1/-1;margin-top:4px;border-top:1px solid var(--bd);border-radius:0 0 8px 8px;padding-top:10px;font-weight:600;color:var(--g)}
+}
