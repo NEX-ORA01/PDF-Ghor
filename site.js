@@ -5,7 +5,7 @@ const go=l=>{try{localStorage.setItem('pg-lang',l);localStorage.setItem('pg-lang
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const PG=window.PG={$,$$,C,cb:[],t:(b,e)=>lang==='bn'?b:e};
 const logo='<svg viewBox="0 0 64 64"><path d="M6 31 32 7l26 24v27H6z" fill="#0f766e"/><path d="M24 24H42V29H30V34H39V39H30V49H24Z" fill="#fff"/></svg>';
-document.head.insertAdjacentHTML('beforeend','<link rel="canonical" href="'+location.origin+location.pathname+'">');
+
 const A=(f,b,e)=>'<a href="'+P+f+'" data-t="'+b+'|'+e+'">'+b+'</a>';
 const H=$('#app-header');if(H)H.innerHTML='<header class="hd"><div class="wrap hdi"><a class="logo" href="'+P+'">'+logo+'<span>PDF ঘর</span></a><button class="burger" aria-label="Menu">☰</button><nav id="nav">'+A('editor','PDF এডিটর','PDF Editor')+A('merge-pdf','মার্জ','Merge')+A('split-pdf','স্প্লিট ও সাজান','Split & reorder')+A('compress-image','ছবি কমপ্রেস','Compress image')+'<div class="dd cv"><button class="ddb" data-t="কনভার্ট ▾|Convert ▾">কনভার্ট ▾</button><div class="menu">'+A('jpg-to-pdf','JPG → PDF','JPG → PDF')+A('pdf-to-jpg','PDF → JPG','PDF → JPG')+A('pdf-to-ppt','PDF → PPT','PDF → PPT')+A('pdf-to-word','PDF → Word','PDF → Word')+'</div></div><div class="dd"><button class="ddb" data-t="সব টুল ▾|All tools ▾">সব টুল ▾</button><div class="menu">'+TOOLS.map(t=>A(t[0],t[1],t[2])).join('')+A('tools','সব টুল দেখুন →','See all tools →')+'</div></div>'+A('guides','গাইড','Guides')+'</nav><span class="sp"></span><div class="seg"><button data-lg="bn">বাংলা</button><button data-lg="en">EN</button></div></div></header>';
 const col=(h,hb,items)=>'<div><h4 data-t="'+hb+'|'+h+'">'+hb+'</h4>'+items.map(i=>A(i[0],i[1],i[2])).join('')+'</div>';
@@ -47,8 +47,7 @@ PG.imgResult=(box,r,name,max)=>{const T=PG.t,u=URL.createObjectURL(r.blob),ok=ma
 PG.cards=(box,skip)=>{box.innerHTML=TOOLS.filter(t=>t[0]!==skip).map(t=>'<a class="tg" href="'+P+t[0]+'" style="--c:'+t[5]+';--bg:'+t[6]+'"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t[7]+'</svg></span><b data-t="'+t[1]+'|'+t[2]+'">'+t[1]+'</b><small data-t="'+t[3]+'|'+t[4]+'">'+t[3]+'</small></a>').join('')};
 $$('[data-cards]').forEach(b=>PG.cards(b,b.dataset.cards));
 {const bu=alt('bn'),eu=alt('en');let ch=null;try{ch=localStorage.getItem('pg-lang-choice')}catch(e){}
- document.head.insertAdjacentHTML('beforeend','<link rel="alternate" hreflang="bn" href="'+location.origin+bu+'"><link rel="alternate" hreflang="en" href="'+location.origin+eu+'"><link rel="alternate" hreflang="x-default" href="'+location.origin+bu+'">');
- if(ch&&ch!==lang){location.replace((ch==='en'?eu:bu)+location.search+location.hash)}
+  if(ch&&ch!==lang){location.replace((ch==='en'?eu:bu)+location.search+location.hash)}
  else if(!ch){const nb=(navigator.language||'').toLowerCase().startsWith('bn');if((lang==='bn'&&!nb)||(lang==='en'&&nb)){const d=document.createElement('div'),to=lang==='bn'?'en':'bn';d.setAttribute('data-nosnippet','');d.style.cssText='background:#0f172a;color:#fff;padding:9px 16px;text-align:center;font-size:14px';
   d.innerHTML=(to==='en'?'This page is also available in English. ':'এই পেজ বাংলায়ও আছে। ')+'<a href="'+alt(to)+location.search+'" style="color:#5eead4;font-weight:600">'+(to==='en'?'View in English':'বাংলায় দেখুন')+'</a> <button aria-label="Close" style="background:none;border:0;color:#fff;cursor:pointer;font-size:16px;margin-left:8px">✕</button>';
   d.querySelector('a').onclick=()=>{try{localStorage.setItem('pg-lang-choice',to)}catch(e){}};d.querySelector('button').onclick=()=>{try{localStorage.setItem('pg-lang-choice',lang)}catch(e){}d.remove()};document.body.insertBefore(d,document.body.firstChild)}}}
