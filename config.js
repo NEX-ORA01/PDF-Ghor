@@ -1,5 +1,5 @@
 /* ===== PDF ঘর — নিজের তথ্য এখানে ===== */
 window.PG_CONFIG={
   email:'khansmdripon6@gmail.com',   // Contact পেজে এই ইমেইল দেখাবে
-  ga:''                              // Google Analytics ID, যেমন 'G-XXXXXXXXXX' (খালি থাকলে Analytics বন্ধ)
+  ga:'G-3NM2Z8GMX2'                              // Google Analytics ID, যেমন 'G-XXXXXXXXXX' (খালি থাকলে Analytics বন্ধ)
 };
