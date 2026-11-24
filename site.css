@@ -43,3 +43,8 @@ html[lang=bn] [data-l=en],html[lang=en] [data-l=bn]{display:none}.prose{max-widt
 footer{background:#262a33;color:#fff;margin-top:70px;padding:44px 0 24px;border:0}.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:28px}.fcols h4{margin:0 0 12px;font:700 15px 'Hind Siliguri',sans-serif;letter-spacing:.04em;text-transform:uppercase}.fcols a{display:block;color:#e2e8f0;text-decoration:none;padding:4px 0}.fcols a:hover{color:#5eead4}
 .fbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid #3b4150;margin-top:36px;padding-top:20px;color:#cbd5e1;font-size:14px}.fbar select{background:#262a33;color:#fff;border:1px solid #fff;border-radius:8px;height:38px;padding:0 10px}
 @media(max-width:760px){.hero h1{font-size:30px}}
+/* English header: keep menu on one line (Bangla unchanged) */
+.hdi nav>a,.ddb,.logo{white-space:nowrap}
+html[lang=en] .hdi{gap:12px}
+html[lang=en] .hdi nav{gap:2px}
+@media(min-width:901px){html[lang=en] .hdi nav>a,html[lang=en] .ddb{padding:8px 9px;font-size:14px}}
