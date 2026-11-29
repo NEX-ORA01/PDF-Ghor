@@ -80,6 +80,11 @@ PG.i18n();PG.busy();
     s.setAttribute('data-color','#10B981');
     s.setAttribute('data-position','right');
     document.body.appendChild(s);
+    /* panel ছোট করা (default 350x550) */
+    var st=document.createElement('style');
+    st.textContent='.sk-widget-iframe-container{width:300px!important;height:min(420px,calc(100vh - 110px))!important;max-width:calc(100vw - 24px)!important;bottom:72px!important}'
+      +'.sk-widget-btn{padding:8px 14px!important;font-size:13px!important}';
+    document.head.appendChild(st);
   }
   if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
 })();
