@@ -67,3 +67,19 @@ PG.fileResult=(box,blob,name,note,nodes,reset)=>{const T=PG.t,u=URL.createObject
  const g=$('#rgrid',box);(nodes||[]).forEach(n=>g.appendChild(n));$('#rnew',box).onclick=()=>{box.classList.add('hidden');box.innerHTML='';reset&&reset()};box.scrollIntoView({behavior:'smooth',block:'start'})};
 PG.i18n();PG.busy();
 })();
+/* SupportKori widget (editor page e dekhabe na) */
+(function(){
+  if(/\/(editor|edit)(\.html)?\/?$/.test(location.pathname))return;
+  function add(){
+    if(document.querySelector('script[src*="supportkori.com/widget.js"]'))return;
+    var s=document.createElement('script');
+    s.src='https://www.supportkori.com/widget.js';
+    s.async=true;
+    s.setAttribute('data-id','pdfghor');
+    s.setAttribute('data-message','Support Us');
+    s.setAttribute('data-color','#10B981');
+    s.setAttribute('data-position','right');
+    document.body.appendChild(s);
+  }
+  if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
+})();
