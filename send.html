@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f766e">
+<title>ফোন থেকে NID পাঠান | PDF ঘর</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f766e;--gd:#0b5f58;--gs:#e6f4f2;--ink:#0f172a;--mut:#64748b;--bd:#e2e8f0;--bg:#f1f5f9;--ok:#16a34a;--er:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.5 'Hind Siliguri',sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+.top{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 70px}
+.bar{display:flex;align-items:center;justify-content:space-between}
+.logo{font:700 19px Inter,'Hind Siliguri',sans-serif;display:flex;gap:8px;align-items:center}.logo svg{width:28px;height:28px}
+.lg{display:flex;background:rgba(255,255,255,.2);border-radius:20px;padding:2px}.lg button{border:0;background:none;color:#fff;padding:4px 12px;border-radius:18px;font:inherit;font-size:13px}.lg .on{background:#fff;color:var(--g)}
+h1{margin:18px 0 2px;font-size:24px;line-height:1.3}.top p{margin:0;opacity:.9;font-size:14.5px}
+.wrap{max-width:520px;margin:-52px auto 0;padding:0 14px 30px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 24px -10px rgba(15,23,42,.25);margin-bottom:14px}
+.st{display:flex;align-items:center;gap:10px;font-weight:600}.dot{width:12px;height:12px;border-radius:50%;background:#f59e0b;flex:none;box-shadow:0 0 0 4px #fef3c7}
+.st.ok .dot{background:var(--ok);box-shadow:0 0 0 4px #dcfce7}.st.er .dot{background:var(--er);box-shadow:0 0 0 4px #fee2e2}
+.sub{color:var(--mut);font-size:13.5px;margin:6px 0 0}
+.code{display:flex;gap:8px;margin-top:12px}.code input{flex:1;height:50px;border:2px solid var(--bd);border-radius:12px;text-align:center;font:700 24px Inter,monospace;letter-spacing:.25em;text-transform:uppercase;min-width:0}
+.btn{border:0;border-radius:14px;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 16px;background:var(--gs);color:var(--g)}
+.btn.pri{background:var(--g);color:#fff}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.4;pointer-events:none}
+.step{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.num{width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
+.step.done .num{background:var(--ok)}.step b{font-size:17px}
+.prev{height:150px;border:2px dashed var(--bd);border-radius:14px;display:grid;place-items:center;color:var(--mut);margin-bottom:12px;overflow:hidden;background:#f8fafc}
+.prev img{width:100%;height:100%;object-fit:contain}.prev.ok{border:2px solid var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lock{opacity:.45;pointer-events:none}
+.fin{text-align:center}.fin .big{font-size:44px}.fin h2{margin:4px 0}
+h3{margin:22px 4px 10px;font-size:15px;color:var(--mut)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tl{background:#fff;border-radius:14px;padding:14px 10px;text-align:center;text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px;box-shadow:0 2px 10px -6px rgba(15,23,42,.3)}.tl i{display:block;font-style:normal;font-size:28px}
+.foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:18px}
+.hidden{display:none!important}
+</style></head><body>
+<div class="top">
+ <div class="bar"><span class="logo"><svg viewBox="0 0 64 64"><path d="M6 31 32 7l26 24v27H6z" fill="#fff"/><path d="M24 24H42V29H30V34H39V39H30V49H24Z" fill="#0f766e"/></svg>PDF ঘর</span>
+ <div class="lg"><button data-l="bn">বাংলা</button><button data-l="en">EN</button></div></div>
+ <h1 data-t="NID-এর ছবি পাঠান|Send your NID photos"></h1>
+ <p data-t="সামনের ও পেছনের ছবি তুলুন, দোকানের কম্পিউটারে চলে যাবে|Take the front and back photo, it goes to the shop computer"></p>
+</div>
+<div class="wrap">
+ <div class="card">
+  <div class="st" id="st"><span class="dot"></span><span id="stx"></span></div>
+  <p class="sub" id="sub"></p>
+  <div id="codeBox" class="code hidden"><input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" inputmode="text" placeholder="------"><button class="btn pri" id="join" data-t="যুক্ত হন|Connect"></button></div>
+  <button class="btn w hidden" id="retry" style="width:100%;margin-top:12px" data-t="আবার চেষ্টা করুন|Try again"></button>
+ </div>
+
+ <div id="main" class="hidden">
+  <div class="card" id="s1">
+   <div class="step"><span class="num">১</span><b data-t="NID-এর সামনের পাশ|NID front side"></b></div>
+   <div class="prev" id="p1"><span data-t="ছবি এখানে দেখাবে|Preview appears here"></span></div>
+   <div class="two"><button class="btn pri" data-cam="1">📷 <span data-t="ক্যামেরা|Camera"></span></button><button class="btn" data-gal="1">🖼 <span data-t="গ্যালারি|Gallery"></span></button></div>
+  </div>
+  <div class="card lock" id="s2">
+   <div class="step"><span class="num">২</span><b data-t="NID-এর পেছনের পাশ|NID back side"></b></div>
+   <div class="prev" id="p2"><span data-t="আগে সামনের ছবি পাঠান|Send the front first"></span></div>
+   <div class="two"><button class="btn pri" data-cam="2">📷 <span data-t="ক্যামেরা|Camera"></span></button><button class="btn" data-gal="2">🖼 <span data-t="গ্যালারি|Gallery"></span></button></div>
+  </div>
+  <div class="card fin hidden" id="fin">
+   <div class="big">✅</div><h2 data-t="দুই পাশের ছবি পাঠানো হয়েছে|Both sides sent"></h2>
+   <p class="sub" data-t="এখন কম্পিউটারে প্রিন্ট করুন। আরেকটা NID থাকলে নিচের বাটন চাপুন।|Print from the computer now. Tap below for another NID."></p>
+   <button class="btn pri" style="width:100%;margin-top:12px" id="again" data-t="➕ আরেকটা NID পাঠান|➕ Send another NID"></button>
+  </div>
+ </div>
+
+ <h3 data-t="আরও দরকারি টুলস|More free tools"></h3>
+ <div class="tools" id="tools"></div>
+ <a class="btn pri" href="/" style="margin-top:12px;text-decoration:none" data-t="🌐 সম্পূর্ণ ওয়েবসাইট দেখুন|🌐 Open the full website"></a>
+ <p class="foot" data-t="ছবি এনক্রিপ্টেড অবস্থায় সরাসরি কম্পিউটারে যায়, কোনো সার্ভারে জমা হয় না।|Photos go encrypted straight to the computer, nothing is stored on a server."></p>
+</div>
+<input type="file" id="fc" accept="image/*" capture="environment" hidden><input type="file" id="fg" accept="image/*" hidden>
+<script>
+(()=>{'use strict';
+/* ===== এখানে নিজের টুলস বসান / Edit your tools here ===== */
+const TOOLS=[
+ {i:'✏️',bn:'PDF এডিটর',en:'PDF Editor',href:'/editor'},
+ {i:'🧑‍💼',bn:'পাসপোর্ট / চাকরির ছবি',en:'Passport & job photo',href:'/passport-photo'},
+ {i:'🗜️',bn:'ছবি কমপ্রেস ও রিসাইজ',en:'Compress & resize image',href:'/compress-image'},
+ {i:'🖼️',bn:'ছবি থেকে PDF',en:'Image to PDF',href:'/jpg-to-pdf'},
+ {i:'✍️',bn:'সই রিসাইজ',en:'Signature resize',href:'/signature-resize'},
+ {i:'📏',bn:'ছবি KB-তে কমান',en:'Reduce image to KB',href:'/image-to-kb'}
+];
+const AL='',PFX='pdfghor-nid-',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const q=new URLSearchParams(location.search);let lang=q.get('l')||(()=>{try{return localStorage.getItem('pg-lang')}catch(e){}})()||'bn';if(lang!=='en')lang='bn';
+const T=(b,e)=>lang==='bn'?b:e;
+let peer=null,conn=null,code='',sent=0,slot=1;const rid=()=>Math.random().toString(36).slice(2,10);let sid=rid();
+function applyLang(){document.documentElement.lang=lang;$$('[data-t]').forEach(e=>{const[b,n]=e.dataset.t.split('|');e.textContent=lang==='bn'?b:n});
+ $$('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));$$('.num').forEach((n,i)=>{if(lang==='en')n.textContent=i+1;else n.textContent='১২'[i]});
+ $('#tools').innerHTML=TOOLS.map(t=>'<a class="tl" href="'+t.href+'"><i>'+t.i+'</i>'+(lang==='bn'?t.bn:t.en)+'</a>').join('');
+ $('#code').placeholder='······';status(cur[0],cur[1])}
+let cur=['wait',''];
+function status(k,msg){cur=[k,msg];const s=$('#st');s.className='st '+(k==='ok'?'ok':k==='er'?'er':'');
+ $('#stx').textContent=msg||(k==='ok'?T('কম্পিউটারের সাথে যুক্ত','Connected to computer'):k==='er'?T('যুক্ত হওয়া যায়নি','Could not connect'):T('যুক্ত হচ্ছে…','Connecting…'));
+ $('#sub').textContent=k==='ok'?T('ছবি তুলুন বা গ্যালারি থেকে বাছুন','Take a photo or pick from gallery'):k==='er'?T('কোড ঠিক আছে কিনা এবং কম্পিউটারে QR উইন্ডো খোলা আছে কিনা দেখুন','Check the code and that the QR window is open on the computer'):'';
+ $('#main').classList.toggle('hidden',k!=='ok');$('#retry').classList.toggle('hidden',k!=='er'||!code)}
+const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function join(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){$('#codeBox').classList.remove('hidden');status('er',T('৬ অক্ষরের কোড লিখুন','Enter the 6-character code'));return}
+ code=c;status('wait');
+ try{if(!window.Peer)await load('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
+  if(peer)peer.destroy();peer=new Peer();await new Promise((ok,no)=>{peer.on('open',ok);peer.on('error',no)});
+  conn=peer.connect(PFX+c,{reliable:true});
+  await new Promise((ok,no)=>{conn.on('open',ok);conn.on('error',no);peer.on('error',no);setTimeout(no,12000)});
+  conn.on('close',()=>status('er',T('সংযোগ বিচ্ছিন্ন হয়েছে','Disconnected')));
+  $('#codeBox').classList.add('hidden');status('ok')}
+ catch(e){$('#codeBox').classList.remove('hidden');$('#code').value=c;status('er')}}
+async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,2600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{name:'nid-'+slot+'.jpg',type:'image/jpeg',buf:await b.arrayBuffer(),url:URL.createObjectURL(b)}}
+ catch(e){return{name:f.name,type:f.type,buf:await f.arrayBuffer(),url:URL.createObjectURL(f)}}}
+async function send(f,n){if(!conn||!conn.open){status('er',T('সংযোগ নেই','Not connected'));return}
+ const box=$('#p'+n);box.innerHTML='<span>'+T('পাঠানো হচ্ছে…','Sending…')+'</span>';
+ try{const d=await shrink(f);const{url,...pay}=d;pay.sid=sid;pay.side=n===1?'f':'b';conn.send(pay);while(conn.dataChannel&&conn.dataChannel.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,100));
+  box.innerHTML='<img src="'+url+'">';box.classList.add('ok');$('#s'+n).classList.add('done');
+  if(n===1){$('#s2').classList.remove('lock');$('#p2').innerHTML='<span>'+T('এবার পেছনের ছবি দিন','Now the back photo')+'</span>'}
+  else $('#fin').classList.remove('hidden')}
+ catch(e){box.innerHTML='<span>'+T('পাঠানো যায়নি, আবার চেষ্টা করুন','Failed, try again')+'</span>'}}
+function reset(){sid=rid();['1','2'].forEach(n=>{$('#p'+n).className='prev';$('#s'+n).classList.remove('done')});
+ $('#p1').innerHTML='<span>'+T('ছবি এখানে দেখাবে','Preview appears here')+'</span>';$('#p2').innerHTML='<span>'+T('আগে সামনের ছবি পাঠান','Send the front first')+'</span>';$('#s2').classList.add('lock');$('#fin').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.l){lang=t.dataset.l;try{localStorage.setItem('pg-lang',lang)}catch(x){}applyLang();return}
+ if(t.dataset.cam){slot=+t.dataset.cam;$('#fc').click()}if(t.dataset.gal){slot=+t.dataset.gal;$('#fg').click()}
+ if(t.id==='join')join($('#code').value);if(t.id==='retry')join(code||$('#code').value);if(t.id==='again')reset()});
+$('#fc').onchange=$('#fg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)send(f,slot)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&(!conn||!conn.open)&&cur[0]!=='wait')join(code)});
+applyLang();
+const m=location.hash.match(/ph=([A-Za-z0-9]{6})/);
+if(m)join(m[1]);else{$('#codeBox').classList.remove('hidden');status('er',T('কোড লিখুন','Enter the code'))}
+})();
+</script></body></html>
