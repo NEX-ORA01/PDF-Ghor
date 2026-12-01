@@ -1,0 +1,85 @@
+/* PDF ঘর — Photo Studio v2 */
+.ps{padding:16px}
+.ps .btn:disabled{opacity:.4;cursor:default}
+.ps-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.ps-top .gap{width:1px;height:26px;background:var(--bd);margin:0 2px}
+.ps-top .sp{flex:1}
+.ps-main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}
+.ps-left,.ps-right{border:1px solid var(--bd);border-radius:12px;padding:12px;background:#fbfcfd}
+.ps-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#eef2f5;border-radius:10px;padding:3px;margin-bottom:12px}
+.ps-tabs button{border:0;background:transparent;border-radius:8px;padding:7px 2px;cursor:pointer;font-weight:600;color:var(--mut);font-size:14px}
+.ps-tabs button.on{background:#fff;color:var(--g);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ps-pane{display:flex;flex-direction:column;gap:10px}
+.ps-pane p{margin:0;font-size:13px;color:var(--mut);line-height:1.5}
+.ps-pane label{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.ps-pane label span.l{display:flex;justify-content:space-between;color:#334155;font-weight:500}
+.ps-pane input[type=range]{width:100%;margin:0;accent-color:var(--g)}
+.ps-pane .ck{flex-direction:row;align-items:center;gap:8px;cursor:pointer}
+.ps-pane .ck input{width:17px;height:17px;margin:0}
+.ps-pane hr{border:0;border-top:1px solid var(--bd);margin:2px 0;width:100%}
+.ps-pane h4{margin:0;font:600 14px 'Hind Siliguri',sans-serif}
+.ps-seg{display:flex;flex-direction:column;gap:6px}
+.ps-seg button,.ps-seg2 button{text-align:left;border:1px solid var(--bd);background:#fff;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:14px;line-height:1.35}
+.ps-seg button small{display:block;color:var(--mut);font-size:12px}
+.ps-seg button.on,.ps-seg2 button.on{border-color:var(--g);background:var(--gs);box-shadow:inset 0 0 0 1px var(--g)}
+.ps-seg2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.ps-seg2 button{text-align:center;padding:7px 2px;font-size:13px}
+.ps-stage{background:#e9edf1;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:380px;background-image:linear-gradient(45deg,#dfe4e9 25%,transparent 25%),linear-gradient(-45deg,#dfe4e9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#dfe4e9 75%),linear-gradient(-45deg,transparent 75%,#dfe4e9 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.ps-stage canvas{max-width:100%;max-height:560px;width:auto;height:auto;box-shadow:0 6px 24px rgba(15,23,42,.3);touch-action:none;-webkit-user-select:none;user-select:none;background:#fff}
+.ps-right{grid-column:1/-1;display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:16px}
+.ps-right h3{font:600 15px 'Hind Siliguri',sans-serif;margin:0 0 8px}
+.ps-right select,.ps-right input[type=number]{width:100%;height:38px;border:1px solid var(--bd);border-radius:8px;padding:0 8px;background:#fff}
+#tray{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ps-ti{width:92px;border:2px solid var(--bd);border-radius:10px;padding:5px;background:#fff;cursor:pointer;position:relative;text-align:center}
+.ps-ti.on{border-color:var(--g);background:var(--gs)}
+.ps-ti canvas{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid var(--bd);display:block}
+.ps-ti .nm{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.ps-ti .jk{font-size:12px;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:2px;cursor:pointer}
+.ps-ti .rm{position:absolute;top:2px;right:2px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(255,255,255,.9);cursor:pointer;color:#475569;line-height:1;padding:0}
+.ps-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ps-two label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#334155;font-weight:500}
+#sw{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#sw .sw{width:30px;height:30px;border-radius:50%;border:2px solid #cbd5e1;cursor:pointer;padding:0}
+#sw .sw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--g)}
+#bgcw{position:relative;width:30px;height:30px;border-radius:50%;background:conic-gradient(#f43f5e,#f59e0b,#22c55e,#0ea5e9,#8b5cf6,#f43f5e);border:2px solid #cbd5e1;overflow:hidden;cursor:pointer;display:inline-block}
+#bgcw input{position:absolute;inset:-6px;width:44px;height:44px;opacity:0;cursor:pointer;padding:0;border:0}
+.ps-note{font-size:12.5px;color:var(--mut);margin:6px 0 0;line-height:1.5}
+
+/* ---------- প্রিন্ট পেজ ---------- */
+html.ps-lock{overflow:hidden}
+.pv{position:fixed;inset:0;z-index:2000;background:#e9edf1;display:grid;grid-template-columns:350px minmax(0,1fr);overflow:hidden}
+.pv.hidden{display:none}
+.pv-side{overflow:auto;padding:14px;background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:12px}
+.pv-top{display:flex;gap:8px;position:sticky;top:-14px;background:#fff;padding:10px 0;margin:-10px 0 0;z-index:2}
+.pv-top .btn{flex:1;justify-content:center}
+.pv-card{border:1px solid var(--bd);border-radius:12px;padding:12px;background:#fbfcfd}
+.pv-card h3{font:600 15px 'Hind Siliguri',sans-serif;margin:0 0 10px}
+.pv-card label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#334155;font-weight:500;margin-bottom:8px}
+.pv-card label.ck{flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-weight:400}
+.pv-card label.ck input{width:17px;height:17px;margin:0}
+.pv-card select,.pv-card input[type=number]{width:100%;height:36px;border:1px solid var(--bd);border-radius:8px;padding:0 8px;background:#fff}
+.pv-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pv-row{display:flex;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:10px;padding:6px;background:#fff;margin-bottom:8px;position:relative}
+.pv-row canvas{width:52px;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid var(--bd);flex:none}
+.pv-i{flex:1;min-width:0}
+.pv-i b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px;padding-right:22px}
+.pv-i .cnt{display:flex;align-items:center;gap:4px;margin-bottom:3px}
+.pv-i .cnt span{width:62px;font-size:12px;color:var(--mut)}
+.pv-i .cnt input{width:48px!important;height:28px!important;text-align:center;padding:0 2px!important}
+.pv-i .cnt .btn{height:28px;padding:0 9px}
+.pv-row .rm{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:transparent;cursor:pointer;color:#64748b;padding:0}
+.pv-out{display:flex;gap:8px}
+.pv-out .btn{flex:1;justify-content:center}
+.pv-main{overflow:auto;padding:16px;text-align:center}
+#sinfo{font-size:14px;color:#334155;margin:0 0 10px;text-align:left}
+.pv-main canvas{width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 8px 30px rgba(15,23,42,.35)}
+.ps-pg{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 0}
+
+@media(max-width:860px){
+ .ps-main{grid-template-columns:1fr}
+ .ps-stage{order:-1;min-height:280px}
+ .ps-right{grid-template-columns:1fr}
+ .pv{display:block;overflow:auto}
+ .pv-side{border-right:0;overflow:visible}
+ .pv-top{top:0}
+}
