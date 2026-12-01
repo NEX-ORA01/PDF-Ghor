@@ -100,6 +100,7 @@ h3{margin:24px 2px 10px;font-size:15px;font-weight:700;color:var(--ink)}
 const TOOLS=[
  {bn:'PDF এডিটর',en:'PDF Editor',href:'/editor',c:'#0f766e',bg:'#e6f4f2',p:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'},
  {bn:'পাসপোর্ট / চাকরির ছবি',en:'Passport & job photo',href:'/passport-photo',c:'#be185d',bg:'#fce7f3',p:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'},
+ {bn:'ফটো স্টুডিও',en:'Photo Studio',href:'/photo-studio',c:'#9333ea',bg:'#f3e8ff',p:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'},
  {bn:'ছবি কমপ্রেস ও রিসাইজ',en:'Compress & resize image',href:'/compress-image',c:'#16a34a',bg:'#dcfce7',p:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>'},
  {bn:'JPG/PNG → PDF',en:'JPG/PNG to PDF',href:'/jpg-to-pdf',c:'#d97706',bg:'#fef3c7',p:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/>'},
  {bn:'সই রিসাইজ',en:'Signature resize',href:'/signature-resize',c:'#4f46e5',bg:'#e0e7ff',p:'<path d="M3 17c3-9 5-11 6-7s2 4 4-1 3 4 8 0M3 21h18"/>'},
@@ -109,6 +110,7 @@ const PFX='pdfghor-nid-',$=s=>document.querySelector(s),$$=s=>[...document.query
 const q=new URLSearchParams(location.search);let lang=q.get('l')||(()=>{try{return localStorage.getItem('pg-lang')}catch(e){}})()||'bn';if(lang!=='en')lang='bn';
 const T=(b,e)=>lang==='bn'?b:e,bn=n=>lang==='bn'?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
 const rid=()=>Math.random().toString(36).slice(2,10);
+let mode=/[#&]m=ps\b/.test(location.hash)?'ps':'nid';
 let peer=null,conn=null,code='',jid=0,cur=['idle',''],everOk=false;
 let n=0,base=rid(),items=[],queue=[],running=false;
 
@@ -126,7 +128,7 @@ async function join(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');$(
   if(peer){try{peer.destroy()}catch(e){}}conn=null;const p=peer=new Peer();
   await new Promise((ok,no)=>{p.on('open',ok);p.on('error',no);setTimeout(()=>no(new Error('t')),12000)});
   if(my!==jid)return;
-  const cn=p.connect(PFX+c,{reliable:true});
+  const cn=p.connect(PFX+c,{reliable:true});cn.on('data',d=>{if(d&&d.hello)setMode(d.hello)});
   await new Promise((ok,no)=>{cn.on('open',ok);cn.on('error',no);p.on('error',no);setTimeout(()=>no(new Error('t')),12000)});
   if(my!==jid){try{cn.close()}catch(e){}return}
   conn=cn;cn.on('close',()=>{if(my===jid&&conn===cn)status('er',T('সংযোগ বিচ্ছিন্ন হয়েছে, আবার যুক্ত হন','Disconnected, connect again'))});
@@ -138,26 +140,32 @@ async function join(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');$(
 async function shrink(f,name){try{const bm=await createImageBitmap(f),k=Math.min(1,2600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{name,type:'image/jpeg',buf:await b.arrayBuffer()}}
  catch(e){return{name:f.name,type:f.type||'image/jpeg',buf:await f.arrayBuffer()}}}
-const label=it=>'NID '+bn(it.pair)+' · '+(it.side==='f'?T('সামনে','Front'):T('পেছনে','Back'));
-function nextText(){const p=Math.floor(n/2)+1,fr=n%2===0;return lang==='bn'?'পরের ছবি: NID '+bn(p)+' এর '+(fr?'সামনের':'পেছনের')+' ছবি':'Next photo: NID '+p+' '+(fr?'front':'back')}
-function setBtns(){const bad=items.filter(i=>i.st==='bad').length;$('#again').classList.toggle('hidden',!bad||running);$('#skip').classList.toggle('hidden',n%2===0);$('#clear').classList.toggle('hidden',!items.length||running);$('#next').textContent=nextText();
+const label=it=>mode==='ps'?T('ছবি ','Photo ')+bn(it.idx):'NID '+bn(it.pair)+' · '+(it.side==='f'?T('সামনে','Front'):T('পেছনে','Back'));
+function nextText(){if(mode==='ps')return '';const p=Math.floor(n/2)+1,fr=n%2===0;return lang==='bn'?'পরের ছবি: NID '+bn(p)+' এর '+(fr?'সামনের':'পেছনের')+' ছবি':'Next photo: NID '+p+' '+(fr?'front':'back')}
+function setBtns(){const bad=items.filter(i=>i.st==='bad').length;$('#again').classList.toggle('hidden',!bad||running);$('#skip').classList.toggle('hidden',mode==='ps'||n%2===0);$('#clear').classList.toggle('hidden',!items.length||running);$('#next').textContent=nextText();$('#next').classList.toggle('hidden',mode==='ps');
  const done=items.filter(i=>i.st==='ok').length,tot=items.length;$('#pw').classList.toggle('hidden',!tot);$('#pb').style.width=(tot?done/tot*100:0)+'%';
  $('#ptx').textContent=running?T('পাঠানো হচ্ছে… ','Sending… ')+bn(done)+'/'+bn(tot):T('পাঠানো হয়েছে: ','Sent: ')+bn(done)+'/'+bn(tot)+(bad?T(' · ব্যর্থ ',' · failed ')+bn(bad):'')}
 function paint(it){it.el.className='th '+(it.st==='wait'?'':it.st);it.el.querySelector('b').textContent=it.st==='ok'?'✓':it.st==='bad'?'!':'…'}
 function add(files){files=[...files].filter(f=>/^image\//.test(f.type)||!f.type);if(!files.length)return;
- for(const f of files){const it={f,pair:Math.floor(n/2)+1,side:n%2?'b':'f',sid:base+'-'+Math.floor(n/2),st:'wait'};n++;
+ for(const f of files){const it={f,idx:n+1,pair:Math.floor(n/2)+1,side:n%2?'b':'f',sid:base+'-'+Math.floor(n/2),st:'wait'};n++;
   const d=document.createElement('div');d.innerHTML='<img alt=""><span></span><b></b>';d.querySelector('img').src=URL.createObjectURL(f);d.querySelector('span').textContent=label(it);it.el=d;$('#grid').appendChild(d);items.push(it);queue.push(it);paint(it)}
  run()}
 async function run(){if(running)return;running=true;setBtns();
  while(queue.length){const it=queue.shift();
-  try{if(!conn||!conn.open)throw 0;const d=await shrink(it.f,'nid-'+it.pair+it.side+'.jpg');d.sid=it.sid;d.side=it.side;conn.send(d);
+  try{if(!conn||!conn.open)throw 0;const d=await shrink(it.f,mode==='ps'?'photo-'+it.idx+'.jpg':'nid-'+it.pair+it.side+'.jpg');if(mode!=='ps'){d.sid=it.sid;d.side=it.side}conn.send(d);
    while(conn.dataChannel&&conn.dataChannel.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,100));it.st='ok'}
   catch(e){it.st='bad';if(!conn||!conn.open)status('er',T('সংযোগ নেই, আবার যুক্ত হয়ে ব্যর্থ ছবি পাঠান','Not connected, reconnect and resend failed photos'))}
   paint(it);setBtns()}
  running=false;setBtns()}
 
 /* ---------- language, tools ---------- */
-function applyLang(){document.documentElement.lang=lang;$$('[data-t]').forEach(e=>{const[b,n2]=e.dataset.t.split('|');e.textContent=lang==='bn'?b:n2});
+const PS_T={h1:'ফটো স্টুডিওতে ছবি পাঠান|Send photos to Photo Studio',p:'একসাথে যতগুলো খুশি ছবি বাছুন, কম্পিউটারের ফটো স্টুডিওতে চলে যাবে|Pick as many photos as you like, they go to Photo Studio on the computer',hint:'ক্যামেরা দিয়ে ছবি তুলুন বা গ্যালারি থেকে বাছুন। ছবি এক এক করে কম্পিউটারে পৌঁছাবে।|Take a photo with the camera or pick from the gallery. Photos reach the computer one by one.'};
+const NID_T={};
+function setMode(m){m=m==='ps'?'ps':'nid';if(m===mode)return;mode=m;applyLang()}
+function modeTexts(){const els={h1:$('.hero h1'),p:$('.hero p'),hint:$('.hint')};
+ for(const k in els){const e=els[k];if(!e)continue;if(!(k in NID_T))NID_T[k]=e.dataset.t;e.dataset.t=mode==='ps'?PS_T[k]:NID_T[k]}
+ document.title=mode==='ps'?T('ফোন থেকে ফটো পাঠান | PDF ঘর','Send photos from phone | PDF Ghor'):T('ফোন থেকে NID পাঠান | PDF ঘর','Send NID from phone | PDF Ghor')}
+function applyLang(){modeTexts();document.documentElement.lang=lang;$$('[data-t]').forEach(e=>{const[b,n2]=e.dataset.t.split('|');e.textContent=lang==='bn'?b:n2});
  $$('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
  $('#tools').innerHTML=TOOLS.map(t=>'<a class="tl" href="'+t.href+'"><span class="ic" style="--c:'+t.c+';--bg:'+t.bg+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t.p+'</svg></span>'+(lang==='bn'?t.bn:t.en)+'</a>').join('');
  items.forEach(it=>it.el.querySelector('span').textContent=label(it));status(cur[0],cur[1]);setBtns()}

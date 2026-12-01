@@ -342,7 +342,7 @@ function renderTray(){
 function removeItem(i){
  if(i<0)return;
  S.items.splice(i,1);if(i<S.cur)S.cur--;S.cur=Math.max(0,Math.min(S.cur,S.items.length-1));S.crop=null;
- if(!S.items.length){$('#work').classList.add('hidden');$('#drop').classList.remove('hidden');if(location.hash==='#print')leavePrint();return}
+ if(!S.items.length){$('#work').classList.add('hidden');$('#drop').classList.remove('hidden');document.documentElement.classList.remove('ps-app');if(location.hash==='#print')leavePrint();return}
  syncPanel();draw();renderTray();updTop();schedSheet();if(S.view)renderPvList();
 }
 function updJoint(){
@@ -377,10 +377,10 @@ function newItem(name,base){
  return{id:S.nid++,name,base,cut:null,man:null,tilt:0,rm:{mode:'none',tol:40,shrink:1,clean:20,ref:null},bg:'#ffffff',adj:{br:0,co:0,sa:0,sh:0},
   pp:5,st:4,joint:0,sel:false,hist:[],fut:[],ver:0,pvc:null,ph:null,th:null};
 }
-async function addFiles(fs){
+async function addFiles(fs,quiet){
  fs=fs.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|bmp)$/i.test(f.name));
  if(!fs.length)return;
- PG.busy(T('ছবি খোলা হচ্ছে…','Opening photos…'));
+ if(!quiet)PG.busy(T('ছবি খোলা হচ্ছে…','Opening photos…'));
  const first=S.items.length;
  try{
   for(const f of fs){
@@ -389,13 +389,90 @@ async function addFiles(fs){
     S.items.push(newItem((f.name||'photo').replace(/\.[a-z0-9]+$/i,'').slice(0,24)||'photo',base));
    }catch(e){console.error(e);PG.toast(T('একটি ফাইল খোলা যায়নি','Could not open a file'))}
   }
- }finally{PG.busy()}
+ }finally{if(!quiet)PG.busy()}
  if(S.items.length>first){
-  S.cur=first;S.crop=null;
+  const keep=quiet&&first>0;   // ফোনের ছবি এলে চলতি ছবি বদলায় না
+  if(!keep){S.cur=first;S.crop=null}
+  document.documentElement.classList.add('ps-app');
   $('#drop').classList.add('hidden');$('#work').classList.remove('hidden');
-  syncPanel();draw();renderTray();updTop();schedSheet();if(S.view)renderPvList();
+  if(keep){renderTray();updTop()}else{syncPanel();draw();renderTray();updTop()}
+  schedSheet();if(S.view)renderPvList();
  }
 }
+
+/* ---------- ফোন থেকে ছবি (QR) — সরাসরি P2P, কোনো সার্ভারে জমা হয় না। ফোনের দিক /send পেজে ---------- */
+const AL='23456789ABCDEFGHJKMNPQRSTUVWXYZ',PFX='pdfghor-nid-';
+const ph={rp:null,code:'',conns:[],n:0,st:'',err:false,q:Promise.resolve()};
+const bnum=n=>T(String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),String(n));
+const loadJs=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+const needPeer=async()=>{if(!window.Peer)await loadJs('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')};
+const phLink=()=>location.origin+'/send#ph='+ph.code+'&m=ps';
+const phOn=()=>ph.conns.filter(c=>c.open).length;
+function phQR(){
+ const c=$('#phq');if(!c||!window.__QR)return;
+ const q=new __QR(-1,1);q.addData(phLink());q.make();
+ const n=q.getModuleCount(),m=2,k=6,z=(n+2*m)*k;c.width=c.height=z;
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,z,z);g.fillStyle='#000';
+ for(let r=0;r<n;r++)for(let x=0;x<n;x++)if(q.isDark(r,x))g.fillRect((x+m)*k,(r+m)*k,k,k);
+}
+function phUI(){
+ const b=$('#phb');
+ [$('#goPh'),$('#goPh0')].forEach(x=>x&&x.classList.toggle('on',!!ph.rp&&phOn()>0));
+ if(!b)return;
+ let h='';
+ if(ph.code){
+  const msg=T('ফটো স্টুডিওতে ছবি পাঠাতে এই লিংক খুলুন: ','Open this link to send photos to Photo Studio: ')+phLink();
+  h+='<div class="ps-qr"><canvas id="phq"></canvas><div class="foot">'+T('কাস্টমার ফোনের ক্যামেরা দিয়ে QR স্ক্যান করুন','The customer scans this QR with the phone camera')+'</div></div>'
+   +'<div class="foot">'+T('QR না হলে ফোনে ','No QR? On the phone open ')+'<b>'+location.host+'/send</b>'+T(' খুলে এই কোড দিন',' and type this code')+'</div>'
+   +'<div class="ps-code">'+ph.code+'</div>'
+   +'<div class="ps-two"><button type="button" class="btn" data-ph="copy">🔗 '+T('লিংক কপি','Copy link')+'</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">WhatsApp</a></div>'
+   +'<div class="ps-ok">'+(phOn()?'📱 '+T('ফোন যুক্ত · পাওয়া ছবি: ','Phone connected · photos received: ')+bnum(ph.n):T('ফোনের জন্য অপেক্ষা করা হচ্ছে…','Waiting for phone…'))+'</div>'
+   +'<button type="button" class="btn w" data-ph="stop">'+T('সংযোগ বন্ধ করুন','Stop receiving')+'</button>';
+ }else if(ph.err){
+  h+='<p class="ps-note">'+ph.st+'</p><button type="button" class="btn pri w" data-ph="retry">'+T('আবার চেষ্টা করুন','Try again')+'</button>';
+ }else{
+  h+='<p class="ps-note" style="text-align:center;padding:20px 0">'+(ph.st||T('সংযোগ তৈরি হচ্ছে…','Connecting…'))+'</p>';
+ }
+ b.innerHTML=h;if(ph.code)phQR();
+}
+async function phStart(){
+ ph.err=false;ph.st=T('সংযোগ তৈরি হচ্ছে…','Connecting…');phUI();
+ try{
+  await needPeer();
+  let p=null;
+  for(let i=0;i<5&&!p;i++){
+   const code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>AL[x%AL.length]).join('');
+   const r=await new Promise(res=>{const t=new Peer(PFX+code);t.on('open',()=>res(t));t.on('error',e=>{t.destroy();res(e.type==='unavailable-id'?null:false)})});
+   if(r===false)throw 0;
+   if(r){p=r;ph.code=code}
+  }
+  if(!p)throw 0;
+  ph.rp=p;ph.conns=[];
+  p.on('connection',c=>{
+   ph.conns.push(c);
+   c.on('open',()=>{try{c.send({hello:'ps'})}catch(e){}phUI()});
+   c.on('close',phUI);
+   c.on('data',d=>{
+    if(!d||!d.buf)return;
+    const f=new File([d.buf],d.name||'phone.jpg',{type:d.type||'image/jpeg'});ph.n++;
+    ph.q=ph.q.then(()=>addFiles([f],true)).then(()=>{PG.toast(T('ফোন থেকে ছবি এসেছে','Photo received from phone'));phUI()});
+   });
+  });
+  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+ }catch(e){ph.err=true;ph.code='';ph.st=T('সংযোগ করা যায়নি, ইন্টারনেট দেখুন','Could not connect, check your internet')}
+ phUI();
+}
+function phStop(){if(ph.rp)ph.rp.destroy();Object.assign(ph,{rp:null,code:'',conns:[],st:'',err:false,n:0});phUI()}
+const openPh=()=>{$('#phd').showModal();if(!ph.rp)phStart();else phUI()};
+$('#goPh').onclick=openPh;$('#goPh0').onclick=openPh;
+$('#phx').onclick=()=>$('#phd').close();
+$('#phd').addEventListener('click',async e=>{
+ if(e.target===$('#phd')){$('#phd').close();return}
+ const a=e.target.closest('[data-ph]');if(!a)return;const k=a.dataset.ph;
+ if(k==='retry'){phStart();return}
+ if(k==='copy'){try{await navigator.clipboard.writeText(phLink());PG.toast(T('লিংক কপি হয়েছে','Link copied'))}catch(x){prompt('Link',phLink())}return}
+ if(k==='stop')phStop();
+});
 PG.drop($('#drop'),$('#inp'),addFiles);
 $('#add').onclick=()=>$('#inp').click();
 document.addEventListener('paste',e=>{
