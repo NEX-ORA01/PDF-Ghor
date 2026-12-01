@@ -280,7 +280,7 @@ function R1(){const el=$('#R1'),s=sets[sel],t=tg()[0]||{br:50,ct:50,sat:50,up:fa
  +'<h4>'+T('কোন পাশে বদলাবেন','APPLY TO')+'</h4><div class="seg">'+[['both',T('দুই পাশ','Both')],['f',T('ফ্রন্ট','Front')],['b',T('ব্যাক','Back')]].map(a=>'<button data-sc="'+a[0]+'" class="'+(scope===a[0]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>'
  +'<h4>'+T('এডজাস্টমেন্ট','ADJUSTMENTS')+'</h4>'+sl('br',T('ব্রাইটনেস','Brightness'))+sl('ct',T('কনট্রাস্ট','Contrast'))+sl('sat',T('স্যাচুরেশন','Saturation'))
  +'<div class="note" style="color:var(--mut);margin-top:0">'+T('৫০ = ছবি যেমন আছে তেমন','50 = original image')+'</div>'
- +'<button class="btn pri w" data-a="auto" '+dis+'>✨ '+T('অটো এডজাস্টমেন্ট','Auto adjustment')+'</button>'
+ +'<button class="btn pri w" data-a="auto" '+dis+'>'+T('অটো এডজাস্টমেন্ট','Auto adjustment')+'</button>'
  +'<button class="btn w" style="margin-top:8px" data-a="applyall" '+dis+'>⧉ '+T('সব কার্ডে প্রয়োগ (Apply all)','Apply to all cards')+'</button>'
  +'<button class="btn w" style="margin-top:8px" data-a="rst" '+dis+'>↺ '+T('রিসেট সেটিংস','Reset settings')+'</button>'}
 
