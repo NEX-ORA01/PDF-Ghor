@@ -3,6 +3,8 @@
 .ps .btn:disabled{opacity:.4;cursor:default}
 .ps-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#eef2f5;border-radius:10px;padding:3px;margin-bottom:12px}
 .ps-tabs button{border:0;background:transparent;border-radius:8px;padding:7px 2px;cursor:pointer;font-weight:600;color:var(--mut);font-size:14px}
+.ps-tabs.four{grid-template-columns:repeat(4,1fr)}
+.ps-tabs.four button{font-size:12.5px;padding:7px 0}
 .ps-tabs button.on{background:#fff;color:var(--g);box-shadow:0 1px 3px rgba(15,23,42,.15)}
 .ps-pane{display:flex;flex-direction:column;gap:10px}
 .ps-pane p{margin:0;font-size:13px;color:var(--mut);line-height:1.5}
@@ -21,15 +23,25 @@
 .ps-seg2 button{text-align:center;padding:7px 2px;font-size:13px}
 .ps-right h3{font:600 15px 'Hind Siliguri',sans-serif;margin:0 0 8px}
 .ps-right select,.ps-right input[type=number]{width:100%;height:38px;border:1px solid var(--bd);border-radius:8px;padding:0 8px;background:#fff}
-#tray{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.ps-ti{width:92px;border:2px solid var(--bd);border-radius:10px;padding:5px;background:#fff;cursor:pointer;position:relative;text-align:center}
-.ps-ti.on{border-color:var(--g);background:var(--gs)}
-.ps-ti canvas{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:1px solid var(--bd);display:block}
-.ps-ti .nm{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
-.ps-ti .jk{font-size:12px;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:2px;cursor:pointer}
-.ps-ti .rm{position:absolute;top:2px;right:2px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(255,255,255,.9);cursor:pointer;color:#475569;line-height:1;padding:0}
+#tray{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;max-height:calc(100vh - 400px);min-height:120px;overflow-y:auto;overflow-x:hidden;padding:2px}
+.ps-ly{display:flex;align-items:center;gap:6px;min-height:62px;padding:5px 6px;border:1px solid var(--bd);border-radius:8px;background:#fff;cursor:pointer;position:relative;-webkit-user-select:none;user-select:none;transition:transform .12s}
+.ps-ly.on{border-color:var(--g);background:var(--gs);box-shadow:inset 0 0 0 1px var(--g)}
+.ps-ly.off canvas,.ps-ly.off .nm{opacity:.35}
+.ps-ly.drag{z-index:3;transition:none;background:#fff;box-shadow:0 8px 22px rgba(15,23,42,.28)}
+.ps-ly .gr{cursor:grab;color:#94a3b8;font-size:15px;line-height:1;letter-spacing:-3px;touch-action:none;padding:8px 3px 8px 1px;flex:none}
+.ps-ly .ey{border:0;background:transparent;padding:0;cursor:pointer;color:#475569;display:flex;width:24px;height:24px;align-items:center;justify-content:center;flex:none}
+.ps-ly .ey svg{width:18px;height:18px}
+.ps-ly canvas{height:46px;width:auto;max-width:78px;object-fit:contain;border:1px solid var(--bd);border-radius:3px;background:#fff;flex:none}
+.ps-ly .inf{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ps-ly .nm{font-size:13px;font-weight:500;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-ly .nm-i{width:100%;height:26px;border:1px solid var(--g);border-radius:5px;padding:0 5px;font-size:13px}
+.ps-ly .jk{font-size:12px;display:flex;align-items:center;gap:4px;color:var(--mut);cursor:pointer}
+.ps-ly .rm{border:0;background:transparent;cursor:pointer;color:#64748b;width:22px;height:22px;padding:0;flex:none}
+.ps-ly .rm:hover{color:#dc2626}
 .ps-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ps-two label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#334155;font-weight:500}
+#aist:empty{display:none}
+#rmbg{height:44px;justify-content:center;font-size:15px}
 #sw{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 #sw .sw{width:30px;height:30px;border-radius:50%;border:2px solid #cbd5e1;cursor:pointer;padding:0}
 #sw .sw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--g)}
@@ -72,6 +84,12 @@ html.ps-lock{overflow:hidden}
 .ps-hd{display:none}
 .ps-top{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;padding:8px 20px;background:#fff;border-bottom:1px solid var(--bd);margin:0}
 .ps-top .sp{flex:1}
+.ps-sz{gap:8px!important}
+.ps-sz .t{font-size:13px;font-weight:500;color:#334155;white-space:nowrap}
+.ps-sz select{height:36px;border:1px solid var(--bd);border-radius:8px;padding:0 8px;background:#fff;max-width:220px;font:inherit;font-size:14px}
+.ps-cust{display:flex;align-items:center;gap:4px;font-size:13px;color:#334155}
+.ps-cust.hidden{display:none}
+.ps-cust input{width:62px;height:36px;border:1px solid var(--bd);border-radius:8px;padding:0 6px;background:#fff}
 .ps-top .grp{display:flex;gap:6px;align-items:center;padding:0 14px;border-left:1px solid var(--bd)}
 .ps-top .grp:first-child{padding-left:0;border:0}
 .ps-main{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:0;align-items:stretch}
@@ -83,12 +101,11 @@ html.ps-lock{overflow:hidden}
 
 /* বোতামের আইকন */
 .ps .btn::before{content:'';width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;display:none}
-#un::before,#re::before,#rl::before,#rr::before,#upx::before,#add::before,#goPh::before,#goPh0::before,#dl1::before,#goprint::before{display:block}
+#un::before,#re::before,#rl::before,#rr::before,#add::before,#goPh::before,#goPh0::before,#dl1::before,#goprint::before{display:block}
 #un::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9h10a5 5 0 010 10H8M4 9l4-4M4 9l4 4'/></svg>")}
 #re::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9h10a5 5 0 010 10H8M4 9l4-4M4 9l4 4'/></svg>")}
 #rl::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 12a8 8 0 11-3-6.2M20 4v5h-5'/></svg>")}
 #rr::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 12a8 8 0 11-3-6.2M20 4v5h-5'/></svg>")}
-#upx::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 4h5v5M9 20H4v-5M20 4l-7 7M4 20l7-7'/></svg>")}
 #add::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 5v14M5 12h14'/></svg>")}
 #goPh::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='7' y='2.5' width='10' height='19' rx='2'/><path d='M11 18.5h2'/></svg>")}
 #goPh0::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='7' y='2.5' width='10' height='19' rx='2'/><path d='M11 18.5h2'/></svg>")}
