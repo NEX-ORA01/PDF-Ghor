@@ -16,23 +16,34 @@ body{margin:0;font:16px/1.5 'Hind Siliguri',sans-serif;background:var(--bg);colo
 h1{margin:18px 0 2px;font-size:24px;line-height:1.3}.top p{margin:0;opacity:.9;font-size:14.5px}
 .wrap{max-width:520px;margin:-52px auto 0;padding:0 14px 30px}
 .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 24px -10px rgba(15,23,42,.25);margin-bottom:14px}
-.st{display:flex;align-items:center;gap:10px;font-weight:600}.dot{width:12px;height:12px;border-radius:50%;background:#f59e0b;flex:none;box-shadow:0 0 0 4px #fef3c7}
+.st{display:flex;align-items:center;gap:10px;font-weight:600}.dot{width:12px;height:12px;border-radius:50%;background:#94a3b8;flex:none;box-shadow:0 0 0 4px #e2e8f0}
+.st.wait .dot{background:#f59e0b;box-shadow:0 0 0 4px #fef3c7}
 .st.ok .dot{background:var(--ok);box-shadow:0 0 0 4px #dcfce7}.st.er .dot{background:var(--er);box-shadow:0 0 0 4px #fee2e2}
 .sub{color:var(--mut);font-size:13.5px;margin:6px 0 0}
 .code{display:flex;gap:8px;margin-top:12px}.code input{flex:1;height:50px;border:2px solid var(--bd);border-radius:12px;text-align:center;font:700 24px Inter,monospace;letter-spacing:.25em;text-transform:uppercase;min-width:0}
-.btn{border:0;border-radius:14px;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 16px;background:var(--gs);color:var(--g)}
+.code input:focus{outline:0;border-color:var(--g)}
+.btn{border:0;border-radius:14px;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 16px;background:var(--gs);color:var(--g);text-decoration:none}
+.btn svg{width:22px;height:22px;flex:none}
 .btn.pri{background:var(--g);color:#fff}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.4;pointer-events:none}
-.step{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-.num{width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;display:grid;place-items:center;flex:none}
-.step.done .num{background:var(--ok)}.step b{font-size:17px}
-.prev{height:150px;border:2px dashed var(--bd);border-radius:14px;display:grid;place-items:center;color:var(--mut);margin-bottom:12px;overflow:hidden;background:#f8fafc}
-.prev img{width:100%;height:100%;object-fit:contain}.prev.ok{border:2px solid var(--ok)}
+.code .btn{min-height:50px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lock{opacity:.45;pointer-events:none}
-.fin{text-align:center}.fin .big{font-size:44px}.fin h2{margin:4px 0}
+.hd2{font-weight:700;font-size:17px;margin:0 0 4px}
+.hint{color:var(--mut);font-size:13.5px;margin:0 0 12px}
+.next{background:var(--gs);color:var(--g);border-radius:12px;padding:8px 12px;font-weight:600;font-size:14.5px;margin-bottom:12px}
+.prog{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:12px 0 4px}.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.pt{font-size:13.5px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.th{position:relative;border:2px solid var(--bd);border-radius:12px;overflow:hidden;background:#f8fafc}
+.th img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.th span{display:block;font-size:11.5px;font-weight:600;padding:3px 6px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th b{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:#f59e0b}
+.th.ok{border-color:var(--ok)}.th.ok b{background:var(--ok)}.th.bad{border-color:var(--er)}.th.bad b{background:var(--er)}
+.row{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}.row .btn{min-height:44px;font-size:14px;background:#fff;border:1px solid var(--bd);color:var(--ink)}
 h3{margin:22px 4px 10px;font-size:15px;color:var(--mut)}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tl{background:#fff;border-radius:14px;padding:14px 10px;text-align:center;text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px;box-shadow:0 2px 10px -6px rgba(15,23,42,.3)}.tl i{display:block;font-style:normal;font-size:28px}
+.tl{background:#fff;border-radius:14px;padding:14px 10px;text-align:center;text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px;box-shadow:0 2px 10px -6px rgba(15,23,42,.3);display:flex;flex-direction:column;align-items:center;gap:8px}
+.ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--c)}.ic svg{width:26px;height:26px}
 .foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:18px}
 .hidden{display:none!important}
 </style></head><body>
@@ -40,94 +51,118 @@ h3{margin:22px 4px 10px;font-size:15px;color:var(--mut)}
  <div class="bar"><span class="logo"><svg viewBox="0 0 64 64"><path d="M6 31 32 7l26 24v27H6z" fill="#fff"/><path d="M24 24H42V29H30V34H39V39H30V49H24Z" fill="#0f766e"/></svg>PDF ঘর</span>
  <div class="lg"><button data-l="bn">বাংলা</button><button data-l="en">EN</button></div></div>
  <h1 data-t="NID-এর ছবি পাঠান|Send your NID photos"></h1>
- <p data-t="সামনের ও পেছনের ছবি তুলুন, দোকানের কম্পিউটারে চলে যাবে|Take the front and back photo, it goes to the shop computer"></p>
+ <p data-t="একসাথে যতগুলো খুশি ছবি বাছুন, দোকানের কম্পিউটারে চলে যাবে|Pick as many photos as you like, they go to the shop computer"></p>
 </div>
 <div class="wrap">
+ <!-- connection box: always visible -->
  <div class="card">
   <div class="st" id="st"><span class="dot"></span><span id="stx"></span></div>
   <p class="sub" id="sub"></p>
-  <div id="codeBox" class="code hidden"><input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" inputmode="text" placeholder="------"><button class="btn pri" id="join" data-t="যুক্ত হন|Connect"></button></div>
-  <button class="btn w hidden" id="retry" style="width:100%;margin-top:12px" data-t="আবার চেষ্টা করুন|Try again"></button>
+  <div class="code"><input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" placeholder="······"><button class="btn pri" id="join" data-t="যুক্ত হন|Connect"></button></div>
  </div>
 
- <div id="main" class="hidden">
-  <div class="card" id="s1">
-   <div class="step"><span class="num">১</span><b data-t="NID-এর সামনের পাশ|NID front side"></b></div>
-   <div class="prev" id="p1"><span data-t="ছবি এখানে দেখাবে|Preview appears here"></span></div>
-   <div class="two"><button class="btn pri" data-cam="1">📷 <span data-t="ক্যামেরা|Camera"></span></button><button class="btn" data-gal="1">🖼 <span data-t="গ্যালারি|Gallery"></span></button></div>
+ <div class="card lock" id="up">
+  <p class="hd2" data-t="ছবি পাঠান|Send photos"></p>
+  <p class="hint" data-t="ছবি জোড়ায় জোড়ায় যাবে: ১ম ছবি NID-এর সামনে, ২য় পেছনে; ৩য়-৪র্থ পরের NID, এভাবে।|Photos go in pairs: 1st is the front, 2nd the back of one NID; 3rd and 4th the next NID, and so on."></p>
+  <div class="next" id="next"></div>
+  <div class="two">
+   <button class="btn pri" id="bCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="ক্যামেরা|Camera"></span></button>
+   <button class="btn" id="bGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg><span data-t="গ্যালারি (অনেকগুলো)|Gallery (many)"></span></button>
   </div>
-  <div class="card lock" id="s2">
-   <div class="step"><span class="num">২</span><b data-t="NID-এর পেছনের পাশ|NID back side"></b></div>
-   <div class="prev" id="p2"><span data-t="আগে সামনের ছবি পাঠান|Send the front first"></span></div>
-   <div class="two"><button class="btn pri" data-cam="2">📷 <span data-t="ক্যামেরা|Camera"></span></button><button class="btn" data-gal="2">🖼 <span data-t="গ্যালারি|Gallery"></span></button></div>
-  </div>
-  <div class="card fin hidden" id="fin">
-   <div class="big">✅</div><h2 data-t="দুই পাশের ছবি পাঠানো হয়েছে|Both sides sent"></h2>
-   <p class="sub" data-t="এখন কম্পিউটারে প্রিন্ট করুন। আরেকটা NID থাকলে নিচের বাটন চাপুন।|Print from the computer now. Tap below for another NID."></p>
-   <button class="btn pri" style="width:100%;margin-top:12px" id="again" data-t="➕ আরেকটা NID পাঠান|➕ Send another NID"></button>
+  <div id="pw" class="hidden"><div class="prog"><i id="pb"></i></div><div class="pt" id="ptx"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="row">
+   <button class="btn hidden" id="skip" data-t="এই NID-এর পেছনের ছবি নেই, পরেরটা শুরু|No back photo, start next NID"></button>
+   <button class="btn hidden" id="again" data-t="ব্যর্থ ছবি আবার পাঠান|Resend failed photos"></button>
+   <button class="btn hidden" id="clear" data-t="তালিকা পরিষ্কার করুন|Clear the list"></button>
   </div>
  </div>
 
  <h3 data-t="আরও দরকারি টুলস|More free tools"></h3>
  <div class="tools" id="tools"></div>
- <a class="btn pri" href="/" style="margin-top:12px;text-decoration:none" data-t="🌐 সম্পূর্ণ ওয়েবসাইট দেখুন|🌐 Open the full website"></a>
+ <a class="btn pri" href="/" style="margin-top:12px" data-t="সম্পূর্ণ ওয়েবসাইট দেখুন|Open the full website"></a>
  <p class="foot" data-t="ছবি এনক্রিপ্টেড অবস্থায় সরাসরি কম্পিউটারে যায়, কোনো সার্ভারে জমা হয় না।|Photos go encrypted straight to the computer, nothing is stored on a server."></p>
 </div>
-<input type="file" id="fc" accept="image/*" capture="environment" hidden><input type="file" id="fg" accept="image/*" hidden>
+<input type="file" id="fc" accept="image/*" capture="environment" hidden><input type="file" id="fg" accept="image/*" multiple hidden>
 <script>
 (()=>{'use strict';
-/* ===== এখানে নিজের টুলস বসান / Edit your tools here ===== */
+/* ===== টুলস: আইকন ও রঙ মূল সাইটের মতোই / Tools use the same icons and colours as the site ===== */
 const TOOLS=[
- {i:'✏️',bn:'PDF এডিটর',en:'PDF Editor',href:'/editor'},
- {i:'🧑‍💼',bn:'পাসপোর্ট / চাকরির ছবি',en:'Passport & job photo',href:'/passport-photo'},
- {i:'🗜️',bn:'ছবি কমপ্রেস ও রিসাইজ',en:'Compress & resize image',href:'/compress-image'},
- {i:'🖼️',bn:'ছবি থেকে PDF',en:'Image to PDF',href:'/jpg-to-pdf'},
- {i:'✍️',bn:'সই রিসাইজ',en:'Signature resize',href:'/signature-resize'},
- {i:'📏',bn:'ছবি KB-তে কমান',en:'Reduce image to KB',href:'/image-to-kb'}
+ {bn:'PDF এডিটর',en:'PDF Editor',href:'/editor',c:'#0f766e',bg:'#e6f4f2',p:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'},
+ {bn:'পাসপোর্ট / চাকরির ছবি',en:'Passport & job photo',href:'/passport-photo',c:'#be185d',bg:'#fce7f3',p:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'},
+ {bn:'ছবি কমপ্রেস ও রিসাইজ',en:'Compress & resize image',href:'/compress-image',c:'#16a34a',bg:'#dcfce7',p:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>'},
+ {bn:'JPG/PNG → PDF',en:'JPG/PNG to PDF',href:'/jpg-to-pdf',c:'#d97706',bg:'#fef3c7',p:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/>'},
+ {bn:'সই রিসাইজ',en:'Signature resize',href:'/signature-resize',c:'#4f46e5',bg:'#e0e7ff',p:'<path d="M3 17c3-9 5-11 6-7s2 4 4-1 3 4 8 0M3 21h18"/>'},
+ {bn:'ছবি KB-তে কমান',en:'Reduce image to KB',href:'/image-to-kb',c:'#0d9488',bg:'#ccfbf1',p:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'}
 ];
-const AL='',PFX='pdfghor-nid-',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PFX='pdfghor-nid-',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const q=new URLSearchParams(location.search);let lang=q.get('l')||(()=>{try{return localStorage.getItem('pg-lang')}catch(e){}})()||'bn';if(lang!=='en')lang='bn';
-const T=(b,e)=>lang==='bn'?b:e;
-let peer=null,conn=null,code='',sent=0,slot=1;const rid=()=>Math.random().toString(36).slice(2,10);let sid=rid();
-function applyLang(){document.documentElement.lang=lang;$$('[data-t]').forEach(e=>{const[b,n]=e.dataset.t.split('|');e.textContent=lang==='bn'?b:n});
- $$('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));$$('.num').forEach((n,i)=>{if(lang==='en')n.textContent=i+1;else n.textContent='১২'[i]});
- $('#tools').innerHTML=TOOLS.map(t=>'<a class="tl" href="'+t.href+'"><i>'+t.i+'</i>'+(lang==='bn'?t.bn:t.en)+'</a>').join('');
- $('#code').placeholder='······';status(cur[0],cur[1])}
-let cur=['wait',''];
-function status(k,msg){cur=[k,msg];const s=$('#st');s.className='st '+(k==='ok'?'ok':k==='er'?'er':'');
- $('#stx').textContent=msg||(k==='ok'?T('কম্পিউটারের সাথে যুক্ত','Connected to computer'):k==='er'?T('যুক্ত হওয়া যায়নি','Could not connect'):T('যুক্ত হচ্ছে…','Connecting…'));
- $('#sub').textContent=k==='ok'?T('ছবি তুলুন বা গ্যালারি থেকে বাছুন','Take a photo or pick from gallery'):k==='er'?T('কোড ঠিক আছে কিনা এবং কম্পিউটারে QR উইন্ডো খোলা আছে কিনা দেখুন','Check the code and that the QR window is open on the computer'):'';
- $('#main').classList.toggle('hidden',k!=='ok');$('#retry').classList.toggle('hidden',k!=='er'||!code)}
+const T=(b,e)=>lang==='bn'?b:e,bn=n=>lang==='bn'?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
+const rid=()=>Math.random().toString(36).slice(2,10);
+let peer=null,conn=null,code='',jid=0,cur=['idle',''];
+let n=0,base=rid(),items=[],queue=[],running=false;
+
+/* ---------- connection ---------- */
+function status(k,msg){cur=[k,msg];$('#st').className='st '+k;
+ $('#stx').textContent=msg||(k==='ok'?T('কম্পিউটারের সাথে যুক্ত','Connected to computer'):k==='er'?T('যুক্ত হওয়া যায়নি','Could not connect'):k==='wait'?T('যুক্ত হচ্ছে…','Connecting…'):T('কম্পিউটারের কোড লিখুন','Enter the computer\'s code'));
+ $('#sub').textContent=k==='ok'?T('এখন ছবি পাঠাতে পারেন। কম্পিউটারে নতুন কোড এলে ওপরের ঘরে বসিয়ে আবার যুক্ত হন।','You can send photos now. If the computer shows a new code, type it above and connect again.'):k==='er'?T('কোড ঠিক আছে কিনা এবং কম্পিউটারে QR উইন্ডো খোলা আছে কিনা দেখুন','Check the code and that the QR window is open on the computer'):k==='idle'?T('কম্পিউটারের QR স্ক্যান করলে নিজে নিজেই যুক্ত হবে, নয়তো ৬ অক্ষরের কোড লিখুন','Scanning the QR connects automatically, or type the 6-character code'):'';
+ $('#up').classList.toggle('lock',k!=='ok');$('#join').textContent=k==='ok'?T('আবার যুক্ত','Reconnect'):T('যুক্ত হন','Connect')}
 const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-async function join(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){$('#codeBox').classList.remove('hidden');status('er',T('৬ অক্ষরের কোড লিখুন','Enter the 6-character code'));return}
- code=c;status('wait');
+async function join(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');$('#code').value=c;
+ if(c.length!==6){status('er',T('৬ অক্ষরের কোড লিখুন','Enter the 6-character code'));return}
+ const my=++jid;code=c;status('wait');
  try{if(!window.Peer)await load('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
-  if(peer)peer.destroy();peer=new Peer();await new Promise((ok,no)=>{peer.on('open',ok);peer.on('error',no)});
-  conn=peer.connect(PFX+c,{reliable:true});
-  await new Promise((ok,no)=>{conn.on('open',ok);conn.on('error',no);peer.on('error',no);setTimeout(no,12000)});
-  conn.on('close',()=>status('er',T('সংযোগ বিচ্ছিন্ন হয়েছে','Disconnected')));
-  $('#codeBox').classList.add('hidden');status('ok')}
- catch(e){$('#codeBox').classList.remove('hidden');$('#code').value=c;status('er')}}
-async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,2600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
- const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{name:'nid-'+slot+'.jpg',type:'image/jpeg',buf:await b.arrayBuffer(),url:URL.createObjectURL(b)}}
- catch(e){return{name:f.name,type:f.type,buf:await f.arrayBuffer(),url:URL.createObjectURL(f)}}}
-async function send(f,n){if(!conn||!conn.open){status('er',T('সংযোগ নেই','Not connected'));return}
- const box=$('#p'+n);box.innerHTML='<span>'+T('পাঠানো হচ্ছে…','Sending…')+'</span>';
- try{const d=await shrink(f);const{url,...pay}=d;pay.sid=sid;pay.side=n===1?'f':'b';conn.send(pay);while(conn.dataChannel&&conn.dataChannel.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,100));
-  box.innerHTML='<img src="'+url+'">';box.classList.add('ok');$('#s'+n).classList.add('done');
-  if(n===1){$('#s2').classList.remove('lock');$('#p2').innerHTML='<span>'+T('এবার পেছনের ছবি দিন','Now the back photo')+'</span>'}
-  else $('#fin').classList.remove('hidden')}
- catch(e){box.innerHTML='<span>'+T('পাঠানো যায়নি, আবার চেষ্টা করুন','Failed, try again')+'</span>'}}
-function reset(){sid=rid();['1','2'].forEach(n=>{$('#p'+n).className='prev';$('#s'+n).classList.remove('done')});
- $('#p1').innerHTML='<span>'+T('ছবি এখানে দেখাবে','Preview appears here')+'</span>';$('#p2').innerHTML='<span>'+T('আগে সামনের ছবি পাঠান','Send the front first')+'</span>';$('#s2').classList.add('lock');$('#fin').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+  if(peer){try{peer.destroy()}catch(e){}}conn=null;const p=peer=new Peer();
+  await new Promise((ok,no)=>{p.on('open',ok);p.on('error',no);setTimeout(()=>no(new Error('t')),12000)});
+  if(my!==jid)return;
+  const cn=p.connect(PFX+c,{reliable:true});
+  await new Promise((ok,no)=>{cn.on('open',ok);cn.on('error',no);p.on('error',no);setTimeout(()=>no(new Error('t')),12000)});
+  if(my!==jid){try{cn.close()}catch(e){}return}
+  conn=cn;cn.on('close',()=>{if(my===jid&&conn===cn)status('er',T('সংযোগ বিচ্ছিন্ন হয়েছে, আবার যুক্ত হন','Disconnected, connect again'))});
+  try{localStorage.setItem('pg-code',c)}catch(e){}
+  status('ok');setBtns()}
+ catch(e){if(my===jid)status('er')}}
+
+/* ---------- photos: pairs front/back, many at once ---------- */
+async function shrink(f,name){try{const bm=await createImageBitmap(f),k=Math.min(1,2600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{name,type:'image/jpeg',buf:await b.arrayBuffer()}}
+ catch(e){return{name:f.name,type:f.type||'image/jpeg',buf:await f.arrayBuffer()}}}
+const label=it=>'NID '+bn(it.pair)+' · '+(it.side==='f'?T('সামনে','Front'):T('পেছনে','Back'));
+function nextText(){const p=Math.floor(n/2)+1,fr=n%2===0;return lang==='bn'?'পরের ছবি: NID '+bn(p)+' এর '+(fr?'সামনের':'পেছনের')+' ছবি':'Next photo: NID '+p+' '+(fr?'front':'back')}
+function setBtns(){const bad=items.filter(i=>i.st==='bad').length;$('#again').classList.toggle('hidden',!bad||running);$('#skip').classList.toggle('hidden',n%2===0);$('#clear').classList.toggle('hidden',!items.length||running);$('#next').textContent=nextText();
+ const done=items.filter(i=>i.st==='ok').length,tot=items.length;$('#pw').classList.toggle('hidden',!tot);$('#pb').style.width=(tot?done/tot*100:0)+'%';
+ $('#ptx').textContent=running?T('পাঠানো হচ্ছে… ','Sending… ')+bn(done)+'/'+bn(tot):T('পাঠানো হয়েছে: ','Sent: ')+bn(done)+'/'+bn(tot)+(bad?T(' · ব্যর্থ ',' · failed ')+bn(bad):'')}
+function paint(it){it.el.className='th '+(it.st==='wait'?'':it.st);it.el.querySelector('b').textContent=it.st==='ok'?'✓':it.st==='bad'?'!':'…'}
+function add(files){files=[...files].filter(f=>/^image\//.test(f.type)||!f.type);if(!files.length)return;
+ for(const f of files){const it={f,pair:Math.floor(n/2)+1,side:n%2?'b':'f',sid:base+'-'+Math.floor(n/2),st:'wait'};n++;
+  const d=document.createElement('div');d.innerHTML='<img alt=""><span></span><b></b>';d.querySelector('img').src=URL.createObjectURL(f);d.querySelector('span').textContent=label(it);it.el=d;$('#grid').appendChild(d);items.push(it);queue.push(it);paint(it)}
+ run()}
+async function run(){if(running)return;running=true;setBtns();
+ while(queue.length){const it=queue.shift();
+  try{if(!conn||!conn.open)throw 0;const d=await shrink(it.f,'nid-'+it.pair+it.side+'.jpg');d.sid=it.sid;d.side=it.side;conn.send(d);
+   while(conn.dataChannel&&conn.dataChannel.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,100));it.st='ok'}
+  catch(e){it.st='bad';if(!conn||!conn.open)status('er',T('সংযোগ নেই, আবার যুক্ত হয়ে ব্যর্থ ছবি পাঠান','Not connected, reconnect and resend failed photos'))}
+  paint(it);setBtns()}
+ running=false;setBtns()}
+
+/* ---------- language, tools ---------- */
+function applyLang(){document.documentElement.lang=lang;$$('[data-t]').forEach(e=>{const[b,n2]=e.dataset.t.split('|');e.textContent=lang==='bn'?b:n2});
+ $$('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+ $('#tools').innerHTML=TOOLS.map(t=>'<a class="tl" href="'+t.href+'"><span class="ic" style="--c:'+t.c+';--bg:'+t.bg+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t.p+'</svg></span>'+(lang==='bn'?t.bn:t.en)+'</a>').join('');
+ items.forEach(it=>it.el.querySelector('span').textContent=label(it));status(cur[0],cur[1]);setBtns()}
+
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.l){lang=t.dataset.l;try{localStorage.setItem('pg-lang',lang)}catch(x){}applyLang();return}
- if(t.dataset.cam){slot=+t.dataset.cam;$('#fc').click()}if(t.dataset.gal){slot=+t.dataset.gal;$('#fg').click()}
- if(t.id==='join')join($('#code').value);if(t.id==='retry')join(code||$('#code').value);if(t.id==='again')reset()});
-$('#fc').onchange=$('#fg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)send(f,slot)};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&(!conn||!conn.open)&&cur[0]!=='wait')join(code)});
+ if(t.id==='join')join($('#code').value);
+ if(t.id==='bCam')$('#fc').click();if(t.id==='bGal')$('#fg').click();
+ if(t.id==='skip'){n++;setBtns()}
+ if(t.id==='again'){items.filter(i=>i.st==='bad').forEach(i=>{i.st='wait';paint(i);queue.push(i)});run()}
+ if(t.id==='clear'){items=[];queue=[];$('#grid').innerHTML='';n=0;base=rid();setBtns()}});
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')join($('#code').value)});
+$('#fc').onchange=$('#fg').onchange=e=>{const fs=[...e.target.files];e.target.value='';add(fs)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&(!conn||!conn.open)&&cur[0]==='ok')join(code)});
 applyLang();
 const m=location.hash.match(/ph=([A-Za-z0-9]{6})/);
-if(m)join(m[1]);else{$('#codeBox').classList.remove('hidden');status('er',T('কোড লিখুন','Enter the code'))}
+if(m)join(m[1]);else{let last='';try{last=localStorage.getItem('pg-code')||''}catch(e){}$('#code').value=last;status('idle')}
 })();
 </script></body></html>
