@@ -30,7 +30,7 @@ const PAPERS=[
  ['5x7','৫×৭ ইঞ্চি','5×7 inch',127,177.8]
 ];
 const COLORS=['#ffffff','#65d4ff','#b9d7f2','#2f6fb3','#d9d9d9','#c0392b'];
-const DEF={paper:'a4',land:false,gap:3,mt:2,ml:2,perRow:0,center:false,marks:true,border:false,rowPer:true,rotP:false,rotS:false};
+const DEF={paper:'a4',land:false,gap:3,mt:2,ml:2,perRow:0,center:false,marks:true,border:false,rowPer:false,rotP:false,rotS:false};
 
 const S=Object.assign({items:[],cur:-1,tab:'crop',pp:{key:'1.5x1.9',w:PSIZES[0][3],h:PSIZES[0][4]},st:{key:'0.8x1',w:SSIZES[0][3],h:SSIZES[0][4]},
  free:false,crop:null,quad:null,ctrl:false,jp:0,page:0,pick:false,brush:null,bsize:40,bp:null,nid:1,view:false},DEF);
@@ -138,7 +138,7 @@ function render(it,max){
  else if(mode==='ai'&&it.cut){
   const a=tiltData(it.cut,w,h,it.tilt);m=new Uint8Array(w*h);
   for(let i=0,p=3;i<w*h;i++,p+=4)m[i]=a[p];
-  m=refine(m,w,h,it.rm);
+  m=refine(m,w,h,it.rm);blur=true;
  }
  if(it.man){
   if(!m)m=new Uint8Array(w*h).fill(255);
@@ -176,12 +176,12 @@ function changed(it,sync){
 }
 
 /* ---------- ছবির উপর অপারেশন (সোজা করা কাত আগে "বেক" হয়) ---------- */
-function xform(fn,msg,keepMan){
- const it=cur();if(!it)return;
+function xform(fn,msg,keepMan,it0){
+ const it=it0||cur();if(!it)return;
  const t=it.tilt,wrap=c=>c&&fn(t?tiltC(c,t):c),fnM=keepMan?(c=>c):fn;
  const nb=wrap(it.base),nc=wrap(it.cut),nm=it.man?fnM(t?tiltC(it.man,t):it.man):null;
  if(!nb)return;
- pushHist(it);it.base=nb;it.cut=nc;it.man=nm;it.tilt=0;it.parts=null;S.crop=null;S.quad=null;changed(it,true);
+ pushHist(it);it.base=nb;it.cut=nc;it.man=nm;it.tilt=0;it.parts=null;S.crop=null;S.quad=null;changed(it,it===cur());
  if(msg)PG.toast(msg);
 }
 const rotC=dir=>c=>{const o=mk(c.height,c.width),g=o.getContext('2d');g.translate(o.width/2,o.height/2);g.rotate(dir*Math.PI/2);g.drawImage(c,-c.width/2,-c.height/2);return o};
@@ -225,38 +225,152 @@ const warpC=(q,rt)=>c=>{
  og.putImageData(od,0,0);return o;
 };
 
-/* ---------- AI ব্যাকগ্রাউন্ড রিমুভ (@imgly/background-removal) ---------- */
-let aiLib=null,aiBusy=false;
+/* ---------- AI ব্যাকগ্রাউন্ড রিমুভ (@imgly/background-removal) ----------
+   দ্রুত করার উপায়: ছবি ১০২৪px-এ ছোট করে মডেলে দেওয়া হয় (মডেল নিজেও এই মাপেই চলে),
+   WebGPU থাকলে GPU, নইলে CPU; কাজ ওয়ার্কারে চলে তাই পেজ আটকায় না; মডেল আগে থেকেই নামানো হয়। */
+const AISIDE=1024;
+let aiLib=null,aiBusy=false,aiOk=0,aiWarmed=false;
 const aiLoad=()=>aiLib||(aiLib=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm').catch(e=>{aiLib=null;throw e}));
+const aiCfgs=()=>{
+ const b={output:{format:'image/png'}},a=[];
+ if(navigator.gpu)a.push({...b,device:'gpu',proxyToWorker:true});
+ a.push({...b,device:'cpu',proxyToWorker:true});
+ a.push({});
+ return a;
+};
+function aiWarm(){
+ if(aiWarmed||navigator.onLine===false)return;aiWarmed=true;
+ aiLoad().then(l=>l.preload&&l.preload(aiCfgs()[aiOk]||{})).catch(()=>{aiWarmed=false});
+}
+async function aiCut(it,onp){
+ const lib=await aiLoad(),rb=lib.removeBackground||lib.default;
+ const k=Math.min(1,AISIDE/Math.max(it.base.width,it.base.height)),sm=mk(it.base.width*k,it.base.height*k),sg=sm.getContext('2d');
+ sg.imageSmoothingQuality='high';sg.drawImage(it.base,0,0,sm.width,sm.height);
+ const blob=await PG.blob(sm,'image/png'),cfgs=aiCfgs();
+ let out=null,err=null;
+ for(let n=0;n<cfgs.length&&!out;n++){
+  const i=(aiOk+n)%cfgs.length;
+  try{out=await rb(blob,{...cfgs[i],progress:onp});aiOk=i}catch(e){err=e;console.warn('bg-removal config failed',i,e)}
+ }
+ if(!out)throw err||new Error('ai');
+ const bm=await createImageBitmap(out),c=mk(it.base.width,it.base.height),g=c.getContext('2d');
+ g.imageSmoothingQuality='high';g.drawImage(bm,0,0,c.width,c.height);
+ return c;
+}
+const AIBTNS=['#rmbg','#bgAll','#autoAll','#autoCrop'];
+const setBusyBtns=b=>AIBTNS.forEach(x=>{const e=$(x);if(e)e.disabled=b});
+const MSG_DONE=()=>T('হয়েছে ✓ — বাকি দাগ থাকলে নিচের ব্রাশ দিয়ে ঠিক করুন।','Done ✓ — use the brush below to fix any leftovers.');
+const MSG_OFF=()=>T('ইন্টারনেট ছাড়া AI চলে না — একরঙা ব্যাকগ্রাউন্ড অটো মোছা হয়েছে। বাকি দাগ ব্রাশ দিয়ে ঠিক করুন।','AI needs internet — a plain background was removed automatically instead. Fix leftovers with the brush.');
 async function removeBg(){
- const it=cur(),st=$('#aist'),btn=$('#rmbg');
+ const it=cur(),st=$('#aist');
  if(!it||aiBusy)return;
  if(it.cut){
   if(it.rm.mode!=='ai'){pushHist(it);it.rm.mode='ai';changed(it,true)}
-  st.textContent=T('হয়েছে ✓ — বাকি দাগ থাকলে নিচের ব্রাশ দিয়ে ঠিক করুন।','Done ✓ — use the brush below to fix any leftovers.');
-  return;
+  st.textContent=MSG_DONE();return;
  }
- aiBusy=true;btn.disabled=true;
+ aiBusy=true;setBusyBtns(true);
  st.textContent=T('কাজ চলছে… প্রথমবার মডেল নামবে, একটু সময় লাগবে।','Working… the model downloads the first time, please wait.');
  try{
-  const lib=await aiLoad(),rb=lib.removeBackground||lib.default;
-  const blob=await PG.blob(it.base,'image/png');
-  const prog=(key,c,t)=>{if(t)st.textContent=T('মডেল/প্রসেসিং: ','Model / processing: ')+Math.round(c/t*100)+'%'};
-  const out=await rb(blob,{progress:prog});
-  const bm=await createImageBitmap(out),c=mk(it.base.width,it.base.height);
-  c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  const c=await aiCut(it,(key,cc,t)=>{if(t)st.textContent=T('মডেল/প্রসেসিং: ','Model / processing: ')+Math.round(cc/t*100)+'%'});
   pushHist(it);it.cut=c;it.rm.mode='ai';changed(it,true);
-  st.textContent=T('হয়েছে ✓ — বাকি দাগ থাকলে নিচের ব্রাশ দিয়ে ঠিক করুন।','Done ✓ — use the brush below to fix any leftovers.');
+  st.textContent=MSG_DONE();
  }catch(e){
   console.error(e);
   pushHist(it);it.rm.mode='color';it.rm.ref=null;changed(it,true);
-  st.textContent=T('ইন্টারনেট ছাড়া AI চলে না — একরঙা ব্যাকগ্রাউন্ড অটো মোছা হয়েছে। বাকি দাগ ব্রাশ দিয়ে ঠিক করুন।','AI needs internet — a plain background was removed automatically instead. Fix leftovers with the brush.');
- }finally{aiBusy=false;btn.disabled=false}
+  st.textContent=MSG_OFF();
+ }finally{aiBusy=false;setBusyBtns(false)}
+}
+
+/* ---------- একসাথে সব ছবিতে: ব্যাকগ্রাউন্ড রিমুভ ও অটো ক্রপ ---------- */
+async function bgOne(it){
+ if(it.cut){if(it.rm.mode!=='ai'){pushHist(it);it.rm.mode='ai';changed(it,it===cur())}return}
+ let c=null;
+ try{c=await aiCut(it)}catch(e){console.error(e)}
+ pushHist(it);
+ if(c){it.cut=c;it.rm.mode='ai'}else{it.rm.mode='color';it.rm.ref=null}
+ changed(it,it===cur());
+}
+function frameFrom(cx,top,ch,rt,W,H){
+ let cw=ch*rt;
+ if(cw>W){cw=W;ch=cw/rt}
+ if(ch>H){ch=H;cw=ch*rt}
+ const x=clamp(cx-cw/2,0,W-cw),y=clamp(top,0,H-ch);
+ return{x:x/W,y:y/H,w:cw/W,h:ch/H};
+}
+/* মুখ চেনা (Chrome-এ FaceDetector চালু থাকলে) */
+async function faceFrame(it,rt){
+ if(!('FaceDetector' in window))return null;
+ try{
+  const r=await new FaceDetector({fastMode:true,maxDetectedFaces:3}).detect(it.base);
+  if(!r.length)return null;
+  r.sort((p,q)=>q.boundingBox.width*q.boundingBox.height-p.boundingBox.width*p.boundingBox.height);
+  const b=r[0].boundingBox,ch=b.height*2.3;
+  return frameFrom(b.x+b.width/2,b.y+b.height/2-ch*.42,ch,rt,it.base.width,it.base.height);
+ }catch(e){return null}
+}
+/* কাটআউট/একরঙা মাস্ক থেকে মাথার উপর-নিচ খুঁজে পাসপোর্ট ফ্রেম */
+function smallAlpha(c){
+ const k=Math.min(1,160/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*k)),h=Math.max(8,Math.round(c.height*k));
+ const t=mk(w,h),g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,w,h);
+ const d=g.getImageData(0,0,w,h).data,a=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++)a[i]=d[i*4+3];
+ return{a,w,h};
+}
+function smallColorMask(c){
+ const k=Math.min(1,160/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*k)),h=Math.max(8,Math.round(c.height*k));
+ const t=mk(w,h),g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,w,h);
+ return{a:keyMask(g.getImageData(0,0,w,h).data,w,h,{ref:null,tol:40}),w,h};
+}
+function maskFrame(m,rt,W,H){
+ const{a,w,h}=m,mn=new Int32Array(h).fill(w),mx=new Int32Array(h).fill(-1),wd=new Float32Array(h);
+ for(let y=0;y<h;y++){for(let x=0;x<w;x++)if(a[y*w+x]>128){if(x<mn[y])mn[y]=x;if(x>mx[y])mx[y]=x}wd[y]=mx[y]>=mn[y]?mx[y]-mn[y]+1:0}
+ const thr=Math.max(2,w*.02);
+ let y0=0;while(y0<h&&wd[y0]<thr)y0++;
+ if(y0>=h-4)return null;
+ let y1=h-1;while(y1>y0&&wd[y1]<thr)y1--;
+ const sh=y1-y0+1,sm=Float32Array.from(wd,(v,i)=>(wd[Math.max(0,i-1)]+v+wd[Math.min(h-1,i+1)])/3);
+ let run=0,yn=-1;
+ for(let y=y0;y<=y1;y++){run=Math.max(run,sm[y]);if(y>y0+sh*.08&&y>y0+3&&sm[y]<run*.82){yn=y;break}}
+ const headH=yn>0?(yn-y0)*1.1:sh*.5;
+ let sx=0,n=0;for(let y=y0;y<=Math.min(y1,y0+Math.round(headH));y++)if(mx[y]>=mn[y]){sx+=(mn[y]+mx[y])/2;n++}
+ const cx=n?sx/n:w/2,ch=headH/.54,top=y0-ch*.09,fx=W/w,fy=H/h;
+ return frameFrom(cx*fx,top*fy,ch*fy,rt,W,H);
+}
+async function cropOne(it){
+ if(it.tilt)xform(c=>c,null,false,it);
+ const d=dims(it,'pp'),rt=d[0]/d[1],W=it.base.width,H=it.base.height;
+ let f=await faceFrame(it,rt);
+ if(!f){
+  let m=null;
+  if(!it.cut){try{it.cut=await aiCut(it)}catch(e){console.error(e)}}
+  m=it.cut?smallAlpha(it.cut):smallColorMask(it.base);
+  f=maskFrame(m,rt,W,H);
+ }
+ if(!f){const fw=Math.min(W*.82,H*.82*rt);f=frameFrom(W/2,H*.12,fw/rt,rt,W,H)}
+ xform(cropC(f),null,false,it);
+}
+async function bulkRun(kind,list){
+ if(aiBusy)return;
+ list=list||S.items.filter(i=>!i.joint);
+ const st=$('#bulkst');
+ if(!list.length){PG.toast(T('কোনো ছবি নেই','No photos'));return}
+ aiBusy=true;setBusyBtns(true);aiWarm();
+ try{
+  for(let i=0;i<list.length;i++){
+   st.textContent=T('কাজ চলছে ','Working ')+(i+1)+'/'+list.length+' — '+list[i].name;
+   await tick();
+   try{if(kind==='bg')await bgOne(list[i]);else await cropOne(list[i])}catch(e){console.error(e)}
+  }
+  st.textContent=T('হয়েছে ✓ ('+list.length+'টি ছবি) — দরকার হলে আলাদা করে ঠিক করুন।','Done ✓ ('+list.length+' photos) — fine-tune any photo if needed.');
+  syncPanel();
+ }finally{aiBusy=false;setBusyBtns(false)}
 }
 
 /* ---------- প্রিভিউ ক্যানভাস, ক্রপ ফ্রেম, ব্রাশ ---------- */
 const cv=$('#cv'),cg=cv.getContext('2d');
-const ratio=()=>{const it=cur();return S.free?0:(S.pp.w*((it&&it.joint)||1))/S.pp.h};
+/* যৌথ ছবির মাপ = পাসপোর্ট/স্ট্যাম্প মাপের আড়াআড়ি (landscape) রূপ, যেমন ১.৯×১.৫ ইঞ্চি */
+const dims=(it,type)=>{const z=S[type];return it&&it.joint?[z.h,z.w]:[z.w,z.h]};
+const ratio=()=>{const it=cur();if(S.free)return 0;const d=dims(it,'pp');return d[0]/d[1]};
 function initCrop(W,H){
  const r=ratio()||W/H;let fw=Math.min(W*.82,H*.82*r),fh=fw/r;
  S.crop={x:(W-fw)/2/W,y:(H-fh)*.2/H,w:fw/W,h:fh/H};
@@ -519,7 +633,7 @@ async function makeJoint(){
  const sel=S.items.filter(i=>i.sel&&!i.joint);if(sel.length<2||sel.length>4)return;
  PG.busy(T('যৌথ ছবি বানানো হচ্ছে…','Building joint photo…'));await tick();
  try{
-  const w=Math.round(S.pp.w/IN*DPI),h=Math.round(S.pp.h/IN*DPI);
+  const n=sel.length,tw=Math.round(S.pp.h/IN*DPI),h=Math.round(S.pp.w/IN*DPI),w=Math.round(tw/n);   // মোট মাপ = পাসপোর্টের আড়াআড়ি রূপ
   const parts=sel.map(it=>{
    const c=render(it,Math.max(w,h)*2),k=Math.max(w/c.width,h/c.height),dh=c.height*k,cy=(h-dh)*.3+dh/2;
    return{c,k,s:1,cx:w/2,cy,cx0:w/2,cy0:cy,bg:it.bg};
@@ -542,7 +656,7 @@ async function loadFile(f){
 }
 function newItem(name,base){
  return{id:S.nid++,name,base,cut:null,man:null,tilt:0,rm:{mode:'none',tol:40,shrink:1,clean:20,ref:null},bg:'#ffffff',adj:{br:0,co:0,sa:0,sh:0},
-  pp:5,st:4,joint:0,sel:false,hide:false,parts:null,jw:0,jh:0,jdirty:false,hist:[],fut:[],ver:0,pvc:null,ph:null,th:null};
+  pp:5,st:0,joint:0,sel:false,hide:false,parts:null,jw:0,jh:0,jdirty:false,hist:[],fut:[],ver:0,pvc:null,ph:null,th:null};
 }
 async function addFiles(fs,quiet){
  fs=fs.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|bmp)$/i.test(f.name));
@@ -673,7 +787,7 @@ function updTop(){const it=cur();$('#un').disabled=!it||!it.hist.length;$('#re')
 
 /* ---------- টুল ট্যাব ---------- */
 function setTab(t){
- S.tab=t;S.pick=false;cv.style.cursor='';
+ S.tab=t;S.pick=false;cv.style.cursor='';if(t==='bg')aiWarm();
  $$('.ps-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
  $$('.ps-pane[data-pane]').forEach(p=>p.classList.toggle('hidden',p.dataset.pane!==t));
  brushUI();draw();
@@ -824,13 +938,12 @@ function layout(){
  const g=S.gap,ml=S.ml,mt=S.mt,uw=pw-2*ml,uh=ph-2*mt;
  const L={pw,ph,g,ml,mt,pages:[],total:0,np:0,ns:0,warn:false};
  const groups=[],mkg=(it,type)=>{const n=it.hide?0:it[type];if(n>0)groups.push({it,type,n})};
- if(S.rowPer)S.items.forEach(it=>{mkg(it,'pp');mkg(it,'st')});
- else{S.items.forEach(it=>mkg(it,'pp'));S.items.forEach(it=>mkg(it,'st'))}
+ S.items.forEach(it=>{mkg(it,'pp');mkg(it,'st')});   // প্রতিটি ছবির পাসপোর্ট, তারপর স্ট্যাম্প — একটানা বসে
  const rows=[];let row=null,last=null;
  groups.forEach(gr=>{
-  const rot=gr.type==='pp'?S.rotP:S.rotS,sz=S[gr.type],bw=sz.w*(gr.it.joint||1),bh=sz.h,cw=rot?bh:bw,ch=rot?bw:bh;
+  const rot=gr.type==='pp'?S.rotP:S.rotS,dm=dims(gr.it,gr.type),bw=dm[0],bh=dm[1],cw=rot?bh:bw,ch=rot?bw:bh;
   if(cw>uw+.01||ch>uh+.01)L.warn=true;
-  if(row&&(S.rowPer||(last&&last.type!==gr.type))){rows.push(row);row=null}
+  if(row&&S.rowPer){rows.push(row);row=null}
   for(let i=0;i<gr.n;i++){
    if(row&&((row.w+g+cw>uw+.01)||(S.perRow>0&&row.cells.length>=S.perRow))){rows.push(row);row=null}
    if(!row)row={cells:[],w:0,h:0};
@@ -863,7 +976,7 @@ function rotCW(c){
  rotCache.set(c,o);return o;
 }
 function cellCanvas(it,type){
- const sz=S[type],n=it.joint||1,w=Math.round(sz.w*n/IN*DPI),h=Math.round(sz.h/IN*DPI),key=type+'|'+w+'x'+h;
+ const dm=dims(it,type),w=Math.round(dm[0]/IN*DPI),h=Math.round(dm[1]/IN*DPI),key=type+'|'+w+'x'+h;
  if(!it.ph)it.ph={};
  if(!it.ph[key])it.ph[key]=coverInto(render(it,Math.max(w,h)*2),w,h);
  return it.ph[key];
@@ -977,6 +1090,76 @@ addEventListener('keydown',e=>{if(e.key==='Control'&&!S.ctrl){S.ctrl=true;if(S.t
 addEventListener('keyup',e=>{if(e.key==='Control'&&S.ctrl){S.ctrl=false;if(S.tab==='crop'&&cur()&&!S.view)draw()}});
 addEventListener('blur',()=>{if(S.ctrl){S.ctrl=false;draw()}});
 
+/* ---------- বাংলা ↔ EN বদলালে ছবি হারায় না ----------
+   ভাষা বদলের পেজ নতুন করে খোলে, তাই বদলানোর ঠিক আগে ছবিগুলো এই ব্রাউজারের IndexedDB-তে রাখা হয়
+   (কোথাও আপলোড হয় না) এবং নতুন পেজ খুলেই ফিরিয়ে এনে মুছে ফেলা হয়। */
+const KEEP='pdfghor-ps-keep',IDBN='pdfghor-ps';
+const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open(IDBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idbDo(mode,fn){
+ const d=await idbOpen();
+ try{return await new Promise((ok,no)=>{const t=d.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}
+ finally{d.close()}
+}
+const toBlob=c=>c?PG.blob(c,'image/png'):Promise.resolve(null);
+const fromBlob=async b=>{if(!b)return null;const bm=await createImageBitmap(b),c=mk(bm.width,bm.height);c.getContext('2d').drawImage(bm,0,0);return c};
+async function saveSession(){
+ const items=[];
+ for(const it of S.items){
+  jtFlush(it);
+  items.push({name:it.name,tilt:it.tilt,rm:it.rm,bg:it.bg,adj:it.adj,pp:it.pp,st:it.st,joint:it.joint,hide:it.hide,jw:it.jw,jh:it.jh,
+   base:await toBlob(it.base),cut:await toBlob(it.cut),man:await toBlob(it.man),
+   parts:it.parts?await Promise.all(it.parts.map(async p=>({k:p.k,s:p.s,cx:p.cx,cy:p.cy,cx0:p.cx0,cy0:p.cy0,bg:p.bg,c:await toBlob(p.c)}))):null});
+ }
+ const set={};['paper','land','gap','mt','ml','perRow','center','marks','border','rowPer','rotP','rotS'].forEach(k=>set[k]=S[k]);
+ await idbDo('readwrite',o=>o.put({items,cur:S.cur,set,ppz:S.pp,stz:S.st},'s'));
+}
+async function restoreSession(){
+ if(!sessionStorage.getItem(KEEP))return;
+ sessionStorage.removeItem(KEEP);
+ try{
+  const d=await idbDo('readonly',o=>o.get('s'));
+  if(!d||!d.items||!d.items.length)return;
+  PG.busy(T('ছবিগুলো ফিরিয়ে আনা হচ্ছে…','Restoring your photos…'));
+  const items=[];
+  for(const r of d.items){
+   const it=newItem(r.name,await fromBlob(r.base));
+   Object.assign(it,{tilt:r.tilt,rm:r.rm,bg:r.bg,adj:r.adj,pp:r.pp,st:r.st,joint:r.joint,hide:r.hide,jw:r.jw,jh:r.jh});
+   it.cut=await fromBlob(r.cut);it.man=await fromBlob(r.man);
+   if(r.parts)it.parts=await Promise.all(r.parts.map(async p=>({k:p.k,s:p.s,cx:p.cx,cy:p.cy,cx0:p.cx0,cy0:p.cy0,bg:p.bg,c:await fromBlob(p.c)})));
+   items.push(it);
+  }
+  S.items=items;S.cur=clamp(d.cur|0,0,items.length-1);Object.assign(S,d.set||{});
+  if(d.ppz)S.pp=d.ppz;if(d.stz)S.st=d.stz;
+  syncSize('pp');syncSize('st');
+  document.documentElement.classList.add('ps-app');
+  $('#drop').classList.add('hidden');$('#work').classList.remove('hidden');
+  syncPanel();draw();renderTray();updTop();schedSheet();
+  await idbDo('readwrite',o=>o.delete('s')).catch(()=>{});
+ }catch(e){console.error(e)}finally{PG.busy()}
+}
+let lgGo=false;
+document.addEventListener('click',async e=>{
+ const b=e.target.closest&&e.target.closest('[data-lg]');
+ if(!b||lgGo||!S.items.length)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ PG.busy(T('ছবি সংরক্ষণ হচ্ছে…','Keeping your photos…'));
+ try{await saveSession();sessionStorage.setItem(KEEP,'1')}catch(x){console.error(x)}finally{PG.busy()}
+ lgGo=true;b.click();lgGo=false;
+ // পেজ নতুন না খুললে (একই ভাষায় ক্লিক) জমানো কপি মুছে দিই
+ setTimeout(()=>{sessionStorage.removeItem(KEEP);idbDo('readwrite',o=>o.delete('s')).catch(()=>{})},2500);
+},true);
+
+/* ---------- নতুন বোতাম ---------- */
+const onc=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+onc('#bgAll',()=>bulkRun('bg'));
+onc('#autoAll',()=>bulkRun('crop'));
+onc('#autoCrop',async()=>{
+ const it=cur();if(!it||it.joint)return;
+ PG.busy(T('অটো ক্রপ হচ্ছে…','Auto cropping…'));
+ try{await bulkRun('crop',[it])}finally{PG.busy()}
+});
+
 PG.ps={keyMask,layout,S,render};
+restoreSession();
 showView();
 })();

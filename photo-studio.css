@@ -101,7 +101,7 @@ html.ps-lock{overflow:hidden}
 
 /* বোতামের আইকন */
 .ps .btn::before{content:'';width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;display:none}
-#un::before,#re::before,#rl::before,#rr::before,#add::before,#goPh::before,#goPh0::before,#dl1::before,#goprint::before{display:block}
+#un::before,#re::before,#rl::before,#rr::before,#add::before,#goPh::before,#goPh0::before,#dl1::before,#goprint::before,#rmbg::before,#auto::before,#autoAll::before,#bgAll::before,#autoCrop::before,#ca::before,#joint::before{display:block}
 #un::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9h10a5 5 0 010 10H8M4 9l4-4M4 9l4 4'/></svg>")}
 #re::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9h10a5 5 0 010 10H8M4 9l4-4M4 9l4 4'/></svg>")}
 #rl::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 12a8 8 0 11-3-6.2M20 4v5h-5'/></svg>")}
@@ -167,4 +167,34 @@ html.ps-app .ps-main{flex:1;min-height:0}
  .pv{display:block;overflow:auto}
  .pv-side{border-right:0;overflow:visible}
  .pv-top{top:0}
+}
+
+
+/* ---------- ফটোশপ-স্টাইল টুল রেল (বাঁয়ে আইকনসহ ট্যাব) ---------- */
+.ps-main{grid-template-columns:372px minmax(0,1fr) 300px}
+.ps-left{display:grid;grid-template-columns:76px minmax(0,1fr);align-content:stretch;padding:0}
+.ps-tabs,.ps-tabs.four{display:flex;flex-direction:column;gap:4px;grid-column:1;grid-row:1;margin:0;border-radius:0;border-right:1px solid var(--bd);background:#f1f4f7;padding:10px 5px;align-self:stretch}
+.ps-tabs button,.ps-tabs.four button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 2px 8px;border-radius:10px;font-size:10.5px;line-height:1.2;font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
+.ps-tabs button.hidden{display:none!important}
+.ps-tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ps-tabs button:hover{background:#e3e9ee}
+.ps-tabs button.on{background:var(--g);color:#fff;box-shadow:0 2px 6px rgba(15,118,110,.35)}
+.ps-left .ps-pane{grid-column:2;grid-row:1;padding:14px;min-width:0;align-content:start}
+.ps-bulk{display:flex;flex-direction:column;gap:8px}
+.ps-bulk .btn{justify-content:center}
+#bulkst:empty{display:none}
+#rmbg::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='2' stroke-dasharray='3 2.5'/><circle cx='12' cy='9.5' r='3'/><path d='M6 19c.8-3 3.2-4.6 6-4.6s5.2 1.6 6 4.6'/></svg>")}
+#bgAll::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='2' stroke-dasharray='3 2.5'/><circle cx='12' cy='9.5' r='3'/><path d='M6 19c.8-3 3.2-4.6 6-4.6s5.2 1.6 6 4.6'/></svg>")}
+#auto::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 4V2M15 16v-2M8 9H6M22 9h-2M18 12.5l1.2 1.2M18 5.5l1.2-1.2M3 21l9-9M12 6.5l-1.2-1.2'/></svg>")}
+#autoAll::before,#autoCrop::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 2v14a2 2 0 002 2h14M2 6h14a2 2 0 012 2v14'/></svg>")}
+#ca::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5L20 7'/></svg>")}
+#joint::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='8' height='16' rx='1.5'/><rect x='13' y='4' width='8' height='16' rx='1.5'/></svg>")}
+.btn.pri::before{color:#fff}
+@media(max-width:860px){
+ .ps-main{grid-template-columns:none}
+ .ps-left{display:block}
+ .ps-tabs,.ps-tabs.four{flex-direction:row;border-right:0;border-bottom:1px solid var(--bd);padding:6px;gap:4px}
+ .ps-tabs button,.ps-tabs.four button{flex:1;padding:7px 2px 6px}
+ .ps-tabs button svg{width:20px;height:20px}
+ .ps-left .ps-pane{padding:14px}
 }
