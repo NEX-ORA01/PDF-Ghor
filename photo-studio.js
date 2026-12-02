@@ -913,7 +913,12 @@ function renderPvList(){
  S.items.forEach(it=>{
   if(!it.th)thumb(it);
   const row=document.createElement('div');row.className='pv-row';
-  const c=document.createElement('canvas');c.width=it.th.width;c.height=it.th.height;c.getContext('2d').drawImage(it.th,0,0);row.appendChild(c);
+  const c=document.createElement('canvas');c.width=it.th.width;c.height=it.th.height;c.getContext('2d').drawImage(it.th,0,0);
+  const tw=document.createElement('div');tw.className='pv-thumb';tw.appendChild(c);
+  const rb=document.createElement('button');rb.type='button';rb.className='pv-rot'+(it.rot?' on':'');rb.title=T('এই ছবি ঘুরিয়ে বসান (৯০°)','Rotate this photo (90°)');
+  rb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5"/></svg>';
+  rb.onclick=()=>{it.rot=!it.rot;rb.classList.toggle('on',!!it.rot);schedSheet()};
+  tw.appendChild(rb);row.appendChild(tw);
   const info=document.createElement('div');info.className='pv-i';
   const nm=document.createElement('b');nm.textContent=it.name+(it.joint?' ×'+it.joint:'');info.appendChild(nm);
   [['pp',T('পাসপোর্ট','Passport')],['st',T('স্ট্যাম্প','Stamp')]].forEach(([k,lb])=>{
@@ -946,11 +951,16 @@ function layout(){
  const L={pw,ph,g,ml,mt,pages:[],total:0,np:0,ns:0,warn:false};
  const groups=[],mkg=(it,type)=>{const n=it.hide?0:it[type];if(n>0)groups.push({it,type,n})};
  S.items.forEach(it=>{mkg(it,'pp');mkg(it,'st')});   // প্রতিটি ছবির পাসপোর্ট, তারপর স্ট্যাম্প — একটানা বসে
+ /* একই মাপের ছবি একসাথে বসে (পাসপোর্ট আগে, স্ট্যাম্প নিচে) — তাই কাগজ কম লাগে */
+ groups.forEach(gr=>{const dm=dims(gr.it,gr.type);gr.rot=!!gr.it.rot;gr.cw=gr.rot?dm[1]:dm[0];gr.ch=gr.rot?dm[0]:dm[1];gr.key=gr.type+'|'+gr.cw+'x'+gr.ch});
+ const order=[];groups.forEach(gr=>{if(!order.includes(gr.key))order.push(gr.key)});
+ order.sort((a,b)=>(a[0]==='s')-(b[0]==='s'));
+ groups.sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key));
  const rows=[];let row=null,last=null;
  groups.forEach(gr=>{
-  const rot=gr.type==='pp'?S.rotP:S.rotS,dm=dims(gr.it,gr.type),bw=dm[0],bh=dm[1],cw=rot?bh:bw,ch=rot?bw:bh;
+  const rot=gr.rot,cw=gr.cw,ch=gr.ch;
   if(cw>uw+.01||ch>uh+.01)L.warn=true;
-  if(row&&S.rowPer){rows.push(row);row=null}
+  if(row&&last&&last.key!==gr.key){rows.push(row);row=null}
   for(let i=0;i<gr.n;i++){
    if(row&&((row.w+g+cw>uw+.01)||(S.perRow>0&&row.cells.length>=S.perRow))){rows.push(row);row=null}
    if(!row)row={cells:[],w:0,h:0};
@@ -1045,7 +1055,7 @@ function drawRulers(L){
 window.addEventListener('resize',()=>{if(S.view)schedSheet()});
 $('#q1').onclick=()=>{S.items.forEach(it=>{it.pp=1});renderPvList();schedSheet()};
 $('#q0').onclick=()=>{S.items.forEach(it=>{it.pp=0;it.st=0});renderPvList();schedSheet()};
-const ST_IDS=['land','marks','border','center','rowPer','rotP','rotS'];
+const ST_IDS=['land','marks','border','center'];
 ST_IDS.forEach(id=>$('#'+id).addEventListener('change',e=>{S[id]=e.target.checked;S.page=0;schedSheet()}));
 selPaper.onchange=()=>{S.paper=selPaper.value;S.page=0;schedSheet()};
 [['gap',0,30],['mt',0,40],['ml',0,40],['perRow',0,30]].forEach(([id,a,b])=>$('#'+id).addEventListener('input',e=>{S[id]=clamp(num(e.target,0),a,b);S.page=0;schedSheet()}));
