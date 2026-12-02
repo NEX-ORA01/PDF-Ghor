@@ -927,7 +927,14 @@ function renderPvList(){
    info.appendChild(line);
   });
   row.appendChild(info);
-  const x=document.createElement('button');x.type='button';x.className='rm';x.textContent='✕';x.onclick=()=>removeItem(S.items.indexOf(it));row.appendChild(x);
+  const act=document.createElement('div');act.className='act';
+  const eyeB=document.createElement('button');eyeB.type='button';eyeB.title=T('প্রিন্টে আনুন/সরান','Show/hide on sheet');
+  eyeB.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  eyeB.onclick=()=>{it.hide=!it.hide;row.classList.toggle('off',it.hide);schedSheet()};row.classList.toggle('off',!!it.hide);
+  const x=document.createElement('button');x.type='button';x.className='rm';x.title=T('মুছুন','Delete');
+  x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+  x.onclick=()=>removeItem(S.items.indexOf(it));
+  act.appendChild(eyeB);act.appendChild(x);row.appendChild(act);
   box.appendChild(row);
  });
 }
@@ -1021,7 +1028,23 @@ async function buildPreview(){
  if(tok!==sheetTok)return;
  const c=drawSheet(L,S.page,110);
  pc.width=c.width;pc.height=c.height;pc.getContext('2d').drawImage(c,0,0);
+ drawRulers(L);
 }
+/* স্কেল (ইঞ্চি) — প্রিভিউয়ের উপরে ও বামে */
+function drawRulers(L){
+ const pc=$('#spv'),w=pc.clientWidth,h=pc.clientHeight,rt=$('#rlt'),rl=$('#rll');
+ if(!w||!rt||!rl)return;
+ const pxIn=w/(L.pw/25.4);
+ [[rt,L.pw,w,'x'],[rl,L.ph,h,'y']].forEach(([el,mm,len,ax])=>{
+  el.style.setProperty('--u',(pxIn/8)+'px');
+  el.style[ax==='x'?'width':'height']=len+'px';
+  el.innerHTML='';
+  for(let k=1;k<=mm/25.4;k++){const sp=document.createElement('span');sp.textContent=k;sp.style[ax==='x'?'left':'top']=(k*pxIn)+'px';el.appendChild(sp)}
+ });
+}
+window.addEventListener('resize',()=>{if(S.view)schedSheet()});
+$('#q1').onclick=()=>{S.items.forEach(it=>{it.pp=1});renderPvList();schedSheet()};
+$('#q0').onclick=()=>{S.items.forEach(it=>{it.pp=0;it.st=0});renderPvList();schedSheet()};
 const ST_IDS=['land','marks','border','center','rowPer','rotP','rotS'];
 ST_IDS.forEach(id=>$('#'+id).addEventListener('change',e=>{S[id]=e.target.checked;S.page=0;schedSheet()}));
 selPaper.onchange=()=>{S.paper=selPaper.value;S.page=0;schedSheet()};

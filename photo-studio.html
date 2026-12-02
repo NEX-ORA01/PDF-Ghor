@@ -63,7 +63,7 @@
 <div class="pv hidden" id="pview">
 <aside class="pv-side">
 <div class="pv-top"><button type="button" class="btn" id="pvback">← <span data-t="ফিরে যান|Back">ফিরে যান</span></button><button type="button" class="btn pri" id="prt">🖨 <span data-t="প্রিন্ট করুন|Print">প্রিন্ট করুন</span></button></div>
-<div class="pv-card"><h3><span data-t="ছবি ও কপি|Photos &amp; copies">ছবি ও কপি</span></h3><div id="pvlist"></div></div>
+<div class="pv-card"><h3><span data-t="ছবি ও কপি|Photos &amp; copies">ছবি ও কপি</span></h3><div class="pv-q"><button type="button" id="q1"><span data-t="সব ১ কপি (পাসপোর্ট)|All 1 copy (passport)">সব ১ কপি (পাসপোর্ট)</span></button><button type="button" id="q0"><span data-t="সব ০ কপি|All 0 copies">সব ০ কপি</span></button></div><div id="pvlist"></div></div>
 <div class="pv-card"><h3><span data-t="ছবির মাপ|Photo sizes">ছবির মাপ</span></h3>
 <label><span data-t="পাসপোর্ট সাইজ|Passport size">পাসপোর্ট সাইজ</span><select id="pvpp"></select></label><div class="ps-two hidden" id="pvppc" style="margin-top:8px"><label><span data-t="প্রস্থ (মিমি)|Width (mm)">প্রস্থ (মিমি)</span><input type="number" id="pvppw" value="25" min="8" max="200" step="0.5"></label><label><span data-t="উচ্চতা (মিমি)|Height (mm)">উচ্চতা (মিমি)</span><input type="number" id="pvpph" value="30" min="8" max="280" step="0.5"></label></div>
 <label style="margin-top:8px"><span data-t="স্ট্যাম্প সাইজ|Stamp size">স্ট্যাম্প সাইজ</span><select id="pvst"></select></label><div class="ps-two hidden" id="pvstc" style="margin-top:8px"><label><span data-t="প্রস্থ (মিমি)|Width (mm)">প্রস্থ (মিমি)</span><input type="number" id="pvstw" value="25" min="8" max="200" step="0.5"></label><label><span data-t="উচ্চতা (মিমি)|Height (mm)">উচ্চতা (মিমি)</span><input type="number" id="pvsth" value="30" min="8" max="280" step="0.5"></label></div>
@@ -83,7 +83,7 @@
 </div>
 <div class="pv-out"><button type="button" class="btn big" id="pdf">⬇ PDF</button><button type="button" class="btn big" id="jpg">⬇ JPG</button></div>
 </aside>
-<section class="pv-main"><p id="sinfo"></p><canvas id="spv" width="10" height="10"></canvas>
+<section class="pv-main"><p id="sinfo"></p><div class="pv-pgwrap"><div class="rl-t" id="rlt"></div><div class="rl-l" id="rll"></div><canvas id="spv" width="10" height="10"></canvas></div>
 <div class="ps-pg hidden" id="pgbar"><button type="button" class="btn sm" id="pgp">◀</button><span id="pg">1 / 1</span><button type="button" class="btn sm" id="pgn">▶</button></div></section>
 </div><section class="info"><h2>কীভাবে ব্যবহার করবেন</h2><ol><li>এক বা একাধিক ছবি বাছাই করুন, ড্র্যাগ করে দিন, বা Ctrl+V দিয়ে পেস্ট করুন।</li><li>ক্রপের মাপ বাছুন, "ক্রপ" ট্যাবে দরকার হলে ছবি সোজা করুন, ফ্রেম সাজিয়ে "ক্রপ করুন" চাপুন।</li><li>"ব্যাকগ্রাউন্ড" ট্যাবে "ব্যাকগ্রাউন্ড মুছুন" চাপুন (এক ক্লিকেই), বাকি দাগ ব্রাশ দিয়ে ঠিক করুন, তারপর নতুন রং বসান।</li><li>"এনহ্যান্স" ট্যাবে আলো ও রং ঠিক করুন। বাঁকা তোলা ছবি সোজা করতে ক্রপ ট্যাবে "৪ কোণা ক্রপ" চালু করুন।</li><li>"প্রিন্ট অপশন" চাপুন। প্রতিটি ছবির পাসপোর্ট ও স্ট্যাম্প কপির সংখ্যা দিন, পেজ সেটিংস দেখে প্রিন্ট, PDF বা JPG নিন।</li></ol></section>
 <section class="info extra"><h2>কম্পিউটার দোকান ও ফটো স্টুডিওর জন্য</h2><p>পাসপোর্ট সাইজ ছবি বানাতে দোকানগুলোকে ছবি কাটা, ব্যাকগ্রাউন্ড বদলানো আর ডকুমেন্টে সাজাতে অনেক সময় দিতে হয়। ফটো স্টুডিও এই কাজগুলো এক জায়গায় দেয়: ঠিক মাপে ক্রপ, পেছনের রং বদল, মুখ উজ্জ্বল করা, আর একই A4 কাগজে একাধিক গ্রাহকের ছবির পাসপোর্ট সাইজ (১.৫×১.৯ ইঞ্চি) ও স্ট্যাম্প সাইজ (০.৮×১ ইঞ্চি) কপি একসাথে সাজানো। কাগজে ছবি ৯০° ঘুরিয়ে বসালে এক সারিতে আরও বেশি ছবি ধরে।</p>
