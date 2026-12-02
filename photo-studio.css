@@ -198,3 +198,21 @@ html.ps-app .ps-main{flex:1;min-height:0}
  .ps-tabs button svg{width:20px;height:20px}
  .ps-left .ps-pane{padding:14px}
 }
+
+
+/* ---------- design polish ---------- */
+#tray{min-height:0}
+.ps-right{padding-bottom:90px}
+.ps-right h3{font-size:14px;color:#0f172a;letter-spacing:.1px}
+.ps-bulk{display:grid;grid-template-columns:1fr;gap:6px}
+.ps-bulk .btn{height:auto;min-height:40px;padding:8px 12px;gap:10px;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.25;font-size:13.5px;font-weight:600;background:#fff;color:var(--g);border:1px solid #cfe3df;box-shadow:none}
+.ps-bulk .btn::before{display:block;width:18px;height:18px;color:var(--g)}
+.ps-bulk .btn:hover:not(:disabled){background:var(--gs);border-color:var(--g)}
+.ps-bulk .btn span{flex:1;min-width:0}
+.ps-tabs,.ps-tabs.four{background:#f8fafc;gap:6px;padding:12px 6px}
+.ps-tabs button,.ps-tabs.four button{color:#64748b;font-size:11px;padding:11px 2px 9px;border-radius:12px}
+.ps-tabs button svg{width:22px;height:22px;stroke-width:1.7}
+.ps-tabs button.on{background:var(--gs);color:var(--g);box-shadow:inset 0 0 0 1.5px var(--g)}
+.ps-tabs button:hover:not(.on){background:#eef2f6;color:#334155}
+.ps-left .ps-pane{padding:16px 14px;gap:12px}
+.ps-left .ps-pane>p{font-size:12.5px;background:#f8fafc;border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
