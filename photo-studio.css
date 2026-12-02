@@ -349,3 +349,75 @@ html.ps-app .ps-hd{height:64px}
 .pv-i b{margin-bottom:10px}
 .ps-tabs button .ic svg{width:100%;height:100%;stroke-width:1.55}
 @media(max-width:860px){.ps-tabs button .ic svg{width:100%;height:100%}}
+
+
+/* ================= v4: ছোট, চিকন, হোম পেজের আইকনের মতো ================= */
+.ic svg{stroke-width:1.75}
+.ic .f{fill:none}
+.ps .btn{gap:7px}
+.ps .btn>.ic,.ps .btn.big>.ic{width:18px;height:18px}
+.ps .btn.sm>.ic{width:15px;height:15px}
+
+/* হেডার */
+html.ps-app .ps-hd{height:60px}
+.ps-hd .btn{height:38px;padding:0 14px;border-radius:10px;font-weight:500}
+.ps-hd .btn>.ic{width:18px;height:18px}
+.ps-hd .btn.pri{box-shadow:none;font-weight:600}
+.ps-hd .btn:not(.pri):hover{background:var(--gs);border-color:var(--g);color:var(--g)}
+
+/* টুলবার */
+.ps .ps-top{padding:8px 20px}
+.ps .ps-top .btn{width:38px;height:38px;border-radius:10px;box-shadow:none;color:#475569}
+.ps .ps-top .btn>.ic{width:20px;height:20px}
+.ps .ps-top #add{background:#fff;border-color:var(--bd);color:#475569}
+.ps .ps-top #add:hover:not(:disabled){background:var(--gs);border-color:var(--g);color:var(--g)}
+.ps .ps-top .btn.on::after{top:4px;right:4px;width:8px;height:8px}
+
+/* বাঁয়ের রেল: ছোট আইকন, হালকা সিলেকশন */
+.ps-main{grid-template-columns:360px minmax(0,1fr) 300px}
+.ps-left{grid-template-columns:72px minmax(0,1fr)}
+.ps-tabs,.ps-tabs.four{background:#f8fafc;gap:6px;padding:12px 6px}
+.ps-tabs button,.ps-tabs.four button{gap:5px;padding:10px 2px 8px;border-radius:12px;font-size:11px;font-weight:600;color:#64748b}
+.ps-tabs button .ic{width:22px;height:22px}
+.ps-tabs button .ic svg,.ps-tabs button svg{width:100%;height:100%;stroke-width:1.7}
+.ps-tabs button:hover:not(.on){background:#eef2f6;color:#334155}
+.ps-tabs button.on{background:var(--gs);color:var(--g);box-shadow:inset 0 0 0 1.5px var(--g)}
+.ps-tabs button.on::before{display:none}
+
+/* প্যানেল */
+.ps-pane .btn{height:40px;border-radius:10px;font-weight:500}
+.ps-pane .btn.pri{font-weight:600}
+.ps-pane .btn.sm{height:36px}
+.ps-seg2 button{flex-direction:row;justify-content:center;gap:5px;padding:7px 2px;border-radius:8px;font-weight:500}
+.ps-seg2 button .ic{width:16px;height:16px}
+#rmbg{height:44px}
+#rmbg>.ic{width:20px;height:20px}
+
+/* ছবির তালিকা */
+.ps-ly .gr .ic{width:14px;height:18px}
+.ps-ly .ey{width:26px;height:26px;border-radius:7px}
+.ps-ly .ey .ic{width:18px;height:18px}
+.ps-ly .rm{width:24px;height:24px;border-radius:7px}
+.ps-ly .rm .ic{width:15px;height:15px}
+
+/* প্রিন্ট পেজ */
+.pv-top .btn{height:40px;border-radius:10px;font-weight:500}
+.pv-top .btn.pri{box-shadow:none;font-weight:600}
+.pv-out .btn.big{height:44px;border-radius:10px;font-weight:600;font-size:14px}
+.pv-rot{width:28px;height:28px}
+.pv-rot .ic{width:16px;height:16px}
+.pv-row .act button{width:24px;height:24px;border-radius:7px}
+.pv-row .act button .ic{width:15px;height:15px}
+.pv-i b{margin-right:58px;max-width:calc(100% - 60px);margin-bottom:6px}
+.pv-i .cnt .btn{width:28px;height:28px;border-radius:8px}
+.ps-pg .btn{width:36px;height:36px}
+.ps-pg .btn .ic{width:18px;height:18px}
+.ps-ok .ic{width:18px;height:18px}
+#phx{width:32px;height:32px}
+#phx .ic{width:16px;height:16px}
+@media(max-width:860px){
+ .ps-tabs button .ic{width:22px;height:22px}
+ .ps .ps-top .btn{width:38px;height:38px}
+ .ps-hd .btn{padding:0 11px}
+}
+.ps .ps-top #add{--ic-bg:#fff}
