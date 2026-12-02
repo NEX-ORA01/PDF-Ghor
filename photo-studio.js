@@ -352,7 +352,7 @@ async function cropOne(it){
 async function bulkRun(kind,list){
  if(aiBusy)return;
  list=list||S.items.filter(i=>!i.joint);
- const st=$('#bulkst');
+ const st=$('#bulkst')||{};
  if(!list.length){PG.toast(T('কোনো ছবি নেই','No photos'));return}
  aiBusy=true;setBusyBtns(true);aiWarm();
  try{
@@ -1090,76 +1090,18 @@ addEventListener('keydown',e=>{if(e.key==='Control'&&!S.ctrl){S.ctrl=true;if(S.t
 addEventListener('keyup',e=>{if(e.key==='Control'&&S.ctrl){S.ctrl=false;if(S.tab==='crop'&&cur()&&!S.view)draw()}});
 addEventListener('blur',()=>{if(S.ctrl){S.ctrl=false;draw()}});
 
-/* ---------- বাংলা ↔ EN বদলালে ছবি হারায় না ----------
-   ভাষা বদলের পেজ নতুন করে খোলে, তাই বদলানোর ঠিক আগে ছবিগুলো এই ব্রাউজারের IndexedDB-তে রাখা হয়
-   (কোথাও আপলোড হয় না) এবং নতুন পেজ খুলেই ফিরিয়ে এনে মুছে ফেলা হয়। */
-const KEEP='pdfghor-ps-keep',IDBN='pdfghor-ps';
-const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open(IDBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function idbDo(mode,fn){
- const d=await idbOpen();
- try{return await new Promise((ok,no)=>{const t=d.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}
- finally{d.close()}
-}
-const toBlob=c=>c?PG.blob(c,'image/png'):Promise.resolve(null);
-const fromBlob=async b=>{if(!b)return null;const bm=await createImageBitmap(b),c=mk(bm.width,bm.height);c.getContext('2d').drawImage(bm,0,0);return c};
-async function saveSession(){
- const items=[];
- for(const it of S.items){
-  jtFlush(it);
-  items.push({name:it.name,tilt:it.tilt,rm:it.rm,bg:it.bg,adj:it.adj,pp:it.pp,st:it.st,joint:it.joint,hide:it.hide,jw:it.jw,jh:it.jh,
-   base:await toBlob(it.base),cut:await toBlob(it.cut),man:await toBlob(it.man),
-   parts:it.parts?await Promise.all(it.parts.map(async p=>({k:p.k,s:p.s,cx:p.cx,cy:p.cy,cx0:p.cx0,cy0:p.cy0,bg:p.bg,c:await toBlob(p.c)}))):null});
- }
- const set={};['paper','land','gap','mt','ml','perRow','center','marks','border','rowPer','rotP','rotS'].forEach(k=>set[k]=S[k]);
- await idbDo('readwrite',o=>o.put({items,cur:S.cur,set,ppz:S.pp,stz:S.st},'s'));
-}
-async function restoreSession(){
- if(!sessionStorage.getItem(KEEP))return;
- sessionStorage.removeItem(KEEP);
- try{
-  const d=await idbDo('readonly',o=>o.get('s'));
-  if(!d||!d.items||!d.items.length)return;
-  PG.busy(T('ছবিগুলো ফিরিয়ে আনা হচ্ছে…','Restoring your photos…'));
-  const items=[];
-  for(const r of d.items){
-   const it=newItem(r.name,await fromBlob(r.base));
-   Object.assign(it,{tilt:r.tilt,rm:r.rm,bg:r.bg,adj:r.adj,pp:r.pp,st:r.st,joint:r.joint,hide:r.hide,jw:r.jw,jh:r.jh});
-   it.cut=await fromBlob(r.cut);it.man=await fromBlob(r.man);
-   if(r.parts)it.parts=await Promise.all(r.parts.map(async p=>({k:p.k,s:p.s,cx:p.cx,cy:p.cy,cx0:p.cx0,cy0:p.cy0,bg:p.bg,c:await fromBlob(p.c)})));
-   items.push(it);
-  }
-  S.items=items;S.cur=clamp(d.cur|0,0,items.length-1);Object.assign(S,d.set||{});
-  if(d.ppz)S.pp=d.ppz;if(d.stz)S.st=d.stz;
-  syncSize('pp');syncSize('st');
-  document.documentElement.classList.add('ps-app');
-  $('#drop').classList.add('hidden');$('#work').classList.remove('hidden');
-  syncPanel();draw();renderTray();updTop();schedSheet();
-  await idbDo('readwrite',o=>o.delete('s')).catch(()=>{});
- }catch(e){console.error(e)}finally{PG.busy()}
-}
-let lgGo=false;
-document.addEventListener('click',async e=>{
- const b=e.target.closest&&e.target.closest('[data-lg]');
- if(!b||lgGo||!S.items.length)return;
- e.preventDefault();e.stopImmediatePropagation();
- PG.busy(T('ছবি সংরক্ষণ হচ্ছে…','Keeping your photos…'));
- try{await saveSession();sessionStorage.setItem(KEEP,'1')}catch(x){console.error(x)}finally{PG.busy()}
- lgGo=true;b.click();lgGo=false;
- // পেজ নতুন না খুললে (একই ভাষায় ক্লিক) জমানো কপি মুছে দিই
- setTimeout(()=>{sessionStorage.removeItem(KEEP);idbDo('readwrite',o=>o.delete('s')).catch(()=>{})},2500);
-},true);
-
 /* ---------- নতুন বোতাম ---------- */
 const onc=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
-onc('#bgAll',()=>bulkRun('bg'));
-onc('#autoAll',()=>bulkRun('crop'));
 onc('#autoCrop',async()=>{
  const it=cur();if(!it||it.joint)return;
  PG.busy(T('অটো ক্রপ হচ্ছে…','Auto cropping…'));
  try{await bulkRun('crop',[it])}finally{PG.busy()}
 });
 
+/* ভাষা বদল: ছবি থাকলে পেজ রিলোড ছাড়াই (site.js এটা PG.stay দিয়ে জানে) */
+PG.stay=()=>S.items.length>0;
+PG.title={bn:'ফটো স্টুডিও — ব্যাকগ্রাউন্ড রিমুভ, ক্রপ, এনহ্যান্স ও পাসপোর্ট/স্ট্যাম্প ছবির প্রিন্ট শিট (ফ্রি) | PDF ঘর',en:'Photo Studio — Remove Background, Crop, Enhance &amp; Print Passport Photo Sheets (Free) | PDF Ghor'};
+PG.cb.push(()=>{try{renderTray();syncPanel();updTop();if(S.view){renderPvList();schedSheet()}}catch(e){console.error(e)}});
 PG.ps={keyMask,layout,S,render};
-restoreSession();
 showView();
 })();
