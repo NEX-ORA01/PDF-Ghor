@@ -15,7 +15,6 @@
 <aside class="ps-left">
 <div class="ps-tabs"><button type="button" class="on" data-tab="crop"><svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 002 2h14M2 6h14a2 2 0 012 2v14"/></svg><span data-t="ক্রপ|Crop">Crop</span></button><button type="button" data-tab="bg"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2.5"/><circle cx="12" cy="9.5" r="3"/><path d="M6 19c.8-3 3.2-4.6 6-4.6s5.2 1.6 6 4.6"/></svg><span data-t="ব্যাকগ্রাউন্ড|Background">Background</span></button><button type="button" data-tab="fx"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span data-t="এনহ্যান্স|Enhance">Enhance</span></button><button type="button" id="tabjt" class="hidden" data-tab="jt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg><span data-t="যৌথ|Joint">Joint</span></button></div>
 <div class="ps-pane" data-pane="crop">
-<p><span data-t="ফ্রেমের ভেতরে টেনে সরান, কোণা টেনে ছোট-বড় করুন। ফ্রেমের অনুপাত নিচের &quot;ক্রপের মাপ&quot; অনুযায়ী ঠিক থাকে। মাথার উপরে একটু ফাঁকা রাখুন।|Drag inside the frame to move it, drag a corner to resize. The frame keeps the ratio of the crop size below. Leave a little space above the head.">Drag inside the frame to move it, drag a corner to resize. The frame keeps the ratio of the crop size below. Leave a little space above the head.</span></p>
 <label><span class="l"><span data-t="সোজা করুন (কাত ঠিক)|Straighten (tilt)">Straighten (tilt)</span><b id="vtilt">0</b></span><input type="range" id="tilt" min="-15" max="15" step="0.5" value="0"></label>
 <button type="button" class="btn sm" id="tiltr"><span data-t="সোজা করা রিসেট|Reset straighten">Reset straighten</span></button>
 <label class="ck"><input type="checkbox" id="free"><span data-t="ফ্রি ক্রপ (যেকোনো অনুপাত)|Free crop (any ratio)">Free crop (any ratio)</span></label>
@@ -25,7 +24,6 @@
 <button type="button" class="btn" id="cr"><span data-t="ফ্রেম রিসেট|Reset frame">Reset frame</span></button>
 </div>
 <div class="ps-pane hidden" data-pane="bg">
-<p><span data-t="এক ক্লিকেই পেছনের অংশ মুছে যাবে। প্রথমবার মডেল নামাতে একটু সময় লাগে।|One click removes the background. The first time it downloads a model, so it takes a moment.">One click removes the background. The first time it downloads a model, so it takes a moment.</span></p>
 <button type="button" class="btn pri" id="rmbg"><span data-t="ব্যাকগ্রাউন্ড মুছুন|Remove background">Remove background</span></button>
 <button type="button" class="btn hidden" id="rmoff"><span data-t="আসল ব্যাকগ্রাউন্ড ফেরান|Restore original background">Restore original background</span></button>
 <p id="aist"></p>
@@ -34,10 +32,8 @@
 <div class="ps-seg2" id="brush"><button type="button" data-b="erase"><span data-t="মুছুন|Erase">Erase</span></button><button type="button" data-b="restore"><span data-t="ফেরান|Restore">Restore</span></button><button type="button" class="on" data-b="off"><span data-t="বন্ধ|Off">Off</span></button></div>
 <label><span class="l"><span data-t="ব্রাশের সাইজ|Brush size">Brush size</span><b id="vbsz">40</b></span><input type="range" id="bsz" min="8" max="120" step="1" value="40"></label>
 <button type="button" class="btn sm" id="brs"><span data-t="ব্রাশের কাজ রিসেট|Reset brush work">Reset brush work</span></button>
-<p><span data-t="&quot;মুছুন&quot; দিয়ে থেকে যাওয়া ব্যাকগ্রাউন্ডের উপর আঁকুন; কেটে যাওয়া অংশ &quot;ফেরান&quot; দিয়ে ফিরিয়ে আনুন। মোছা অংশে ডান পাশের &quot;পেছনের রং&quot; বসবে।|Paint over leftover background with Erase; bring back cut parts with Restore. The removed area is filled with the background colour chosen below.">Paint over leftover background with Erase; bring back cut parts with Restore. The removed area is filled with the background colour chosen below.</span></p>
 </div>
 <div class="ps-pane hidden" data-pane="jt">
-<p><span data-t="যে ছবি বদলাতে চান তার ওপর ক্লিক করুন। ভেতরে টেনে সরান, ফ্রেমের কোণা টেনে (বা মাউসের হুইল ঘুরিয়ে) বড়-ছোট করুন।|Click the photo you want to adjust. Drag inside to move it; drag a corner of its frame (or scroll the mouse wheel) to resize it.">Click the photo you want to adjust. Drag inside to move it; drag a corner of its frame (or scroll the mouse wheel) to resize it.</span></p>
 <label><span class="l"><span id="jtl"></span><b id="vjts">100</b></span><input type="range" id="jts" min="20" max="400" step="1" value="100" aria-label="size"></label>
 <button type="button" class="btn" id="jtr"><span data-t="এই ছবি রিসেট|Reset this photo">Reset this photo</span></button>
 <button type="button" class="btn" id="jta"><span data-t="সব ছবি রিসেট|Reset all photos">Reset all photos</span></button>
@@ -55,9 +51,7 @@
 <aside class="ps-right">
 <section><h3><span data-t="ছবির তালিকা|Photos">Photos</span></h3><div id="tray"></div>
 <button type="button" class="btn sm" id="joint" disabled><span></span></button>
-<p class="ps-note"><span data-t="যৌথ ছবির জন্য ২–৪টি ছবিতে &quot;যৌথ&quot; টিক দিন।|For a joint photo tick Joint on 2–4 photos.">For a joint photo tick Joint on 2–4 photos.</span></p>
-<p class="ps-note"><span data-t="⋮⋮ ধরে টেনে ওপর-নিচ করুন। চোখের আইকনে ক্লিক করলে ছবি প্রিন্ট শিটে আসবে না। নাম বদলাতে ডাবল-ক্লিক করুন।|Drag ⋮⋮ to reorder. Click the eye to leave a photo out of the print sheet. Double-click a name to rename.">Drag ⋮⋮ to reorder. Click the eye to leave a photo out of the print sheet. Double-click a name to rename.</span></p></section>
-<section><h3><span data-t="সব ছবিতে একসাথে|All photos at once">All photos at once</span></h3><div class="ps-bulk"><button type="button" class="btn" id="autoAll"><span data-t="অটো ক্রপ — সব ছবি|Auto crop — all photos">Auto crop — all photos</span></button><button type="button" class="btn" id="bgAll"><span data-t="ব্যাকগ্রাউন্ড মুছুন — সব ছবি|Remove background — all photos">Remove background — all photos</span></button></div><p class="ps-note" id="bulkst"></p></section>
+</section>
 <section><h3><span data-t="পেছনের রং|Background colour">Background colour</span></h3><div id="sw"><span id="bgcw" title="custom"><input type="color" id="bgc" value="#ffffff" aria-label="colour"></span></div>
 <button type="button" class="btn sm" id="bgall" style="margin-top:8px"><span data-t="সব ছবিতে এই রং|Use for all photos">Use for all photos</span></button></section>
 </aside>
@@ -80,7 +74,6 @@
 <label class="ck"><input type="checkbox" id="land"><span data-t="আড়াআড়ি (Landscape)|Landscape">Landscape</span></label>
 <div class="pv-3"><label><span data-t="প্রতি সারিতে|Per row">Per row</span><input type="number" id="perRow" value="0" min="0" max="30" step="1"></label><label><span data-t="ফাঁক (মিমি)|Gap (mm)">Gap (mm)</span><input type="number" id="gap" value="3" min="0" max="30" step="0.5"></label><span></span></div>
 <div class="pv-3"><label><span data-t="উপরে (মিমি)|Top (mm)">Top (mm)</span><input type="number" id="mt" value="2" min="0" max="40" step="0.5"></label><label><span data-t="বামে (মিমি)|Left (mm)">Left (mm)</span><input type="number" id="ml" value="2" min="0" max="40" step="0.5"></label><span></span></div>
-<p class="ps-note" style="margin:-2px 0 8px"><span data-t="প্রতি সারিতে ০ = অটো (যত ধরে)।|Per row 0 = automatic (as many as fit).">Per row 0 = automatic (as many as fit).</span></p>
 <label class="ck"><input type="checkbox" id="rowPer"><span data-t="প্রতিটি ছবি আলাদা সারিতে|Start each photo on a new row">Start each photo on a new row</span></label>
 <label class="ck"><input type="checkbox" id="center"><span data-t="মাঝখানে সাজান|Centre on the page">Centre on the page</span></label>
 <label class="ck"><input type="checkbox" id="marks" checked><span data-t="কাটিং লাইন|Cutting lines">Cutting lines</span></label>
