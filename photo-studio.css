@@ -258,3 +258,20 @@ html.ps-lock [class^="sk-widget"],html.ps-lock [class*=" sk-widget"]{display:non
 .pv-q button{flex:none;padding:0 12px}
 
 .pv-card[hidden]{display:none!important}
+
+
+/* ---------- ফটোশপ-স্টাইল: বড় আইকন, কম লেখা ---------- */
+.ps-sz[hidden]{display:none!important}
+.ps-top{padding:8px 16px}
+.ps-top .btn span{display:none}
+.ps-top .btn{width:44px;height:44px;padding:0;justify-content:center;border-radius:10px}
+.ps-top .btn::before{width:22px;height:22px}
+.ps-top .grp{gap:6px;padding:0 12px}
+.ps-tabs button svg{width:30px;height:30px;stroke-width:1.6}
+.ps-tabs button{gap:6px;font-size:11px}
+.ps-left{grid-template-columns:84px minmax(0,1fr)}
+.ps-main{grid-template-columns:344px minmax(0,1fr) 300px}
+#tiltr::before,#cr::before,#brs::before,#fxr::before,#jtr::before,#jta::before,#rmoff::before{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12a9 9 0 109-9 9 9 0 00-6.7 3M3 4v5h5'/></svg>");display:block}
+.ps-pane .btn{height:44px;font-size:14px}
+.ps-pane .btn.sm{height:40px}
+@media(max-width:860px){.ps-top .btn{width:42px;height:42px}.ps-tabs button svg{width:24px;height:24px}.ps-left{display:block}}

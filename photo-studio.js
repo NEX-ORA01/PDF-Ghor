@@ -167,8 +167,8 @@ function coverInto(src,w,h){
 const snap=it=>({base:it.base,cut:it.cut,man:cloneC(it.man),tilt:it.tilt,rm:{...it.rm,ref:it.rm.ref&&it.rm.ref.slice()},bg:it.bg,adj:{...it.adj},parts:it.parts?it.parts.map(p=>({...p})):null});
 const restore=(it,s)=>{it.base=s.base;it.cut=s.cut;it.man=s.man;it.tilt=s.tilt;it.rm=s.rm;it.bg=s.bg;it.adj=s.adj;it.parts=s.parts;it.jdirty=false};
 function pushHist(it){it.hist.push(snap(it));if(it.hist.length>15)it.hist.shift();it.fut=[]}
-function undo(){const it=cur();if(!it||!it.hist.length)return;it.fut.push(snap(it));restore(it,it.hist.pop());S.crop=null;S.quad=null;changed(it,true)}
-function redo(){const it=cur();if(!it||!it.fut.length)return;it.hist.push(snap(it));restore(it,it.fut.pop());S.crop=null;S.quad=null;changed(it,true)}
+function undo(){const it=cur();if(!it||!it.hist.length)return;it.fut.push(snap(it));restore(it,it.hist.pop());S.noFrame=false;S.crop=null;S.quad=null;changed(it,true)}
+function redo(){const it=cur();if(!it||!it.fut.length)return;it.hist.push(snap(it));restore(it,it.fut.pop());S.noFrame=false;S.crop=null;S.quad=null;changed(it,true)}
 function bump(it){it.ver++;it.pvc=null;it.ph=null}
 function changed(it,sync){
  bump(it);draw();thumb(it);renderTray();schedSheet();
@@ -347,6 +347,7 @@ async function cropOne(it){
   f=maskFrame(m,rt,W,H);
  }
  if(!f){const fw=Math.min(W*.82,H*.82*rt);f=frameFrom(W/2,H*.12,fw/rt,rt,W,H)}
+ if(it===cur())S.noFrame=true;
  xform(cropC(f),null,false,it);
 }
 async function bulkRun(kind,list){
@@ -390,7 +391,7 @@ function draw(){
  cg.drawImage(pv,0,0);
  const W=pv.width,H=pv.height,s=W/(cv.clientWidth||W);
  if(S.tab==='crop'&&S.quad)drawQuad(W,H,s);
- if(S.tab==='crop'&&!S.quad){
+ if(S.tab==='crop'&&!S.quad&&!S.noFrame){
   if(!S.crop)initCrop(W,H);
   const f=S.crop,x=f.x*W,y=f.y*H,w=f.w*W,h=f.h*H;
   cg.fillStyle='rgba(15,23,42,.55)';
@@ -510,6 +511,7 @@ cv.addEventListener('pointerdown',e=>{
  const it=cur();if(!it)return;
  const r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
  if(S.tab==='jt'&&it.parts){jtDown(e,it,nx,ny);return}
+ if(S.tab==='crop'&&S.noFrame){S.noFrame=false;draw();return}
  if(S.tab==='bg'&&S.brush){
   if(it.tilt)xform(c=>c);
   pushHist(it);stroke={last:null};cv.setPointerCapture(e.pointerId);paint(it,nx,ny);e.preventDefault();return;
@@ -612,7 +614,7 @@ function renderTray(){
   d.appendChild(inf);
   const x=document.createElement('button');x.type='button';x.className='rm';x.textContent='✕';x.setAttribute('aria-label','remove');
   x.onclick=e=>{e.stopPropagation();removeItem(i)};d.appendChild(x);
-  d.onclick=()=>{if(i!==S.cur){S.cur=i;S.crop=null;S.quad=null;syncPanel();draw();renderTray();updTop()}};
+  d.onclick=()=>{if(i!==S.cur){S.cur=i;S.noFrame=false;S.crop=null;S.quad=null;syncPanel();draw();renderTray();updTop()}};
   box.appendChild(d);
  });
  updJoint();
@@ -639,7 +641,7 @@ async function makeJoint(){
    return{c,k,s:1,cx:w/2,cy,cx0:w/2,cy0:cy,bg:it.bg};
   });
   const it=newItem(T('যৌথ','joint'),mk(w,h));it.joint=sel.length;it.pp=4;it.st=0;it.parts=parts;it.jw=w;it.jh=h;jtBuild(it);
-  S.items.forEach(x=>x.sel=false);S.items.push(it);S.cur=S.items.length-1;S.crop=null;S.quad=null;S.jp=0;
+  S.items.forEach(x=>x.sel=false);S.items.push(it);S.cur=S.items.length-1;S.noFrame=false;S.crop=null;S.quad=null;S.jp=0;
   syncPanel();setTab('jt');renderTray();updTop();schedSheet();if(S.view)renderPvList();
   PG.toast(T('যৌথ ছবি তৈরি হয়েছে — ছবি টেনে সরান, কোণা টেনে বড়-ছোট করুন','Joint photo created — drag to move, drag a corner to resize'));
  }catch(e){console.error(e);PG.toast(T('কাজটি হয়নি','Failed'))}finally{PG.busy()}
@@ -673,7 +675,7 @@ async function addFiles(fs,quiet){
  }finally{if(!quiet)PG.busy()}
  if(S.items.length>first){
   const keep=quiet&&first>0;   // ফোনের ছবি এলে চলতি ছবি বদলায় না
-  if(!keep){S.cur=first;S.crop=null;S.quad=null}
+  if(!keep){S.cur=first;S.noFrame=false;S.crop=null;S.quad=null}
   document.documentElement.classList.add('ps-app');
   $('#drop').classList.add('hidden');$('#work').classList.remove('hidden');
   if(keep){renderTray();updTop()}else{syncPanel();draw();renderTray();updTop()}
@@ -787,14 +789,13 @@ function updTop(){const it=cur();$('#un').disabled=!it||!it.hist.length;$('#re')
 
 /* ---------- টুল ট্যাব ---------- */
 function setTab(t){
- S.tab=t;S.pick=false;cv.style.cursor='';if(t==='bg')aiWarm();
+ S.tab=t;S.pick=false;cv.style.cursor='';if(t==='crop')S.noFrame=false;if(t==='bg')aiWarm();
  $$('.ps-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
  $$('.ps-pane[data-pane]').forEach(p=>p.classList.toggle('hidden',p.dataset.pane!==t));
  brushUI();draw();
 }
 $$('.ps-tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-$('#free').onchange=e=>{S.free=e.target.checked;S.crop=null;S.quad=null;draw()};
-$('#cr').onclick=()=>{S.crop=null;S.quad=null;draw()};
+$('#cr').onclick=()=>{S.noFrame=false;S.crop=null;S.quad=null;draw()};
 $('#ca').onclick=()=>{
  if(S.quad){
   const q=S.quad.map(p=>p.slice());
@@ -803,7 +804,7 @@ $('#ca').onclick=()=>{
   setTimeout(()=>{try{xform(warpC(q,S.free?0:ratio()),T('ছবি সোজা হয়েছে','Straightened'))}catch(e){console.error(e);PG.toast(T('কাজটি হয়নি','Failed'))}finally{PG.busy()}},30);
   return;
  }
- if(!S.crop)return;xform(cropC({...S.crop}),T('ক্রপ হয়েছে','Cropped'));
+ if(!S.crop)return;S.noFrame=true;xform(cropC({...S.crop}),T('ক্রপ হয়েছে','Cropped'));
 };
 $('#quad').onchange=e=>{const it=cur();if(!it){e.target.checked=false;return}if(e.target.checked)makeQuad();else{S.quad=null;draw()}};
 $('#rl').onclick=()=>xform(rotC(-1));
