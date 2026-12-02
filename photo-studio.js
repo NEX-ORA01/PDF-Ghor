@@ -957,7 +957,7 @@ function layout(){
  order.sort((a,b)=>(a[0]==='s')-(b[0]==='s'));
  groups.sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key));
  const rows=[];let row=null,last=null;
- groups.forEach(gr=>{
+ groups.filter(g=>g.type==='pp').forEach(gr=>{
   const rot=gr.rot,cw=gr.cw,ch=gr.ch;
   if(cw>uw+.01||ch>uh+.01)L.warn=true;
   if(row&&last&&last.key!==gr.key){rows.push(row);row=null}
@@ -971,18 +971,36 @@ function layout(){
   last=gr;
  });
  if(row)rows.push(row);
+ /* স্ট্যাম্প: আগে পাসপোর্ট সারির ডান পাশের ফাঁকা জায়গায় বসে, না আঁটলে নিচের নতুন সারিতে */
+ const sc=[];groups.filter(g=>g.type==='st').forEach(gr=>{if(gr.cw>uw+.01||gr.ch>uh+.01)L.warn=true;for(let i=0;i<gr.n;i++)sc.push({it:gr.it,type:'st',rot:gr.rot,w:gr.cw,h:gr.ch})});
+ rows.forEach(r=>{
+  while(sc.length){
+   const c=sc[0];
+   if(c.h>r.h+.01||r.w+g+c.w>uw+.01||(S.perRow>0&&r.cells.length>=S.perRow))break;
+   const per=Math.max(1,Math.floor((r.h+g+.01)/(c.h+g)));let n=0;
+   while(n<per&&sc.length&&sc[0].w===c.w&&sc[0].h===c.h){const x=sc.shift();x.stack=n>0;x.dy=n*(c.h+g);r.cells.push(x);L.total++;L.ns++;n++}
+   r.w+=g+c.w;
+  }
+ });
+ let srow=null;
+ sc.forEach(c=>{
+  if(srow&&((srow.w+g+c.w>uw+.01)||(S.perRow>0&&srow.cells.length>=S.perRow))){rows.push(srow);srow=null}
+  if(!srow)srow={cells:[],w:0,h:0};
+  srow.w+=(srow.cells.length?g:0)+c.w;srow.h=Math.max(srow.h,c.h);srow.cells.push(c);L.total++;L.ns++;
+ });
+ if(srow)rows.push(srow);
  let page=null,y=0;
  const pages=[];
  rows.forEach(r=>{
   if(!page||(y+r.h>uh+.01&&page.rows.length)){page={rows:[],cells:[]};pages.push(page);y=0}
   const x0=S.center?ml+(uw-r.w)/2:ml;let x=x0;
   const pr={y,h:r.h,x1:x0,x2:x0+r.w,cells:[]};
-  r.cells.forEach(c=>{const pc={...c,x,y:0};pr.cells.push(pc);page.cells.push(pc);x+=c.w+g});
+  let lx=x0;r.cells.forEach(c=>{const px=c.stack?lx:x;if(!c.stack){lx=x;x+=c.w+g}const pc={...c,x:px,y:0};pr.cells.push(pc);page.cells.push(pc)});
   page.rows.push(pr);y+=r.h+g;
  });
  pages.forEach(p=>{
   const lr=p.rows[p.rows.length-1],bh=lr?lr.y+lr.h:0,y0=S.center?mt+(uh-bh)/2:mt;
-  p.rows.forEach(r=>{r.y+=y0;r.cells.forEach(c=>{c.y=r.y})});
+  p.rows.forEach(r=>{r.y+=y0;r.cells.forEach(c=>{c.y=r.y+(c.dy||0)})});
  });
  L.pages=pages;return L;
 }
@@ -1054,7 +1072,7 @@ function drawRulers(L){
 }
 window.addEventListener('resize',()=>{if(S.view)schedSheet()});
 $('#q1').onclick=()=>{S.items.forEach(it=>{it.pp=1});renderPvList();schedSheet()};
-$('#q0').onclick=()=>{S.items.forEach(it=>{it.pp=0;it.st=0});renderPvList();schedSheet()};
+
 const ST_IDS=['land','marks','border','center'];
 ST_IDS.forEach(id=>$('#'+id).addEventListener('change',e=>{S[id]=e.target.checked;S.page=0;schedSheet()}));
 selPaper.onchange=()=>{S.paper=selPaper.value;S.page=0;schedSheet()};

@@ -252,3 +252,7 @@ html.ps-app .ps-main{flex:1;min-height:0}
 .rl-t span{top:0;height:100%;border-left-width:1px;padding:2px 0 0 3px}
 .rl-l span{left:0;width:100%;border-top-width:1px;padding:2px 0 0 4px}
 @media(max-width:860px){.pv-pgwrap{padding:22px 0 0 22px}.rl-t{left:22px;height:20px}.rl-l{top:22px;width:20px}#pvlist{max-height:none}}
+
+/* প্রিন্ট পেজে Support বোতাম লুকানো */
+html.ps-lock [class^="sk-widget"],html.ps-lock [class*=" sk-widget"]{display:none!important}
+.pv-q button{flex:none;padding:0 12px}
