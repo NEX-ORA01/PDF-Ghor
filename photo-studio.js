@@ -977,9 +977,10 @@ function layout(){
   while(sc.length){
    const c=sc[0];
    if(c.h>r.h+.01||r.w+g+c.w>uw+.01||(S.perRow>0&&r.cells.length>=S.perRow))break;
-   const per=Math.max(1,Math.floor((r.h+g+.01)/(c.h+g)));let n=0;
+   /* কলামে উপর-নিচ সাজানো: সারির উচ্চতায় আঁটলে (বা ৮ মিমির মতো বেশি হলেও) পরপর বসে */
+   const per=Math.max(1,Math.floor((r.h+8+g)/(c.h+g)));let n=0;
    while(n<per&&sc.length&&sc[0].w===c.w&&sc[0].h===c.h){const x=sc.shift();x.stack=n>0;x.dy=n*(c.h+g);r.cells.push(x);L.total++;L.ns++;n++}
-   r.w+=g+c.w;
+   r.h=Math.max(r.h,n*c.h+(n-1)*g);r.w+=g+c.w;
   }
  });
  let srow=null;

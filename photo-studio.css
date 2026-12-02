@@ -256,3 +256,5 @@ html.ps-app .ps-main{flex:1;min-height:0}
 /* প্রিন্ট পেজে Support বোতাম লুকানো */
 html.ps-lock [class^="sk-widget"],html.ps-lock [class*=" sk-widget"]{display:none!important}
 .pv-q button{flex:none;padding:0 12px}
+
+.pv-card[hidden]{display:none!important}
