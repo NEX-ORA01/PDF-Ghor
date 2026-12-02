@@ -5,6 +5,52 @@
 (()=>{
 'use strict';
 const $=PG.$,$$=PG.$$,T=PG.t;
+/* ---------- আইকন সেট (ডুয়োটোন, নিজস্ব ডিজাইন) ---------- */
+const ICO=(()=>{
+ const m=s=>'<g transform="matrix(-1 0 0 1 24 0)">'+s+'</g>';
+ const rot='<path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/><rect class="f" x="9.3" y="8.2" width="5.4" height="7.6" rx="1.2"/>';
+ const undo='<path d="M9 5L4 10l5 5"/><path d="M4 10h10a5 5 0 010 10h-4"/>';
+ const eye='<path class="f" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+ const img='<rect class="f" x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>';
+ const brk=(y,a,b,c)=>'';
+ return {
+  crop:'<path class="f" d="M8 8h9v9H8z"/><path d="M6.5 2v14.5a1.5 1.5 0 001.5 1.5h14M2 6.5h14.5A1.5 1.5 0 0118 8v14"/>',
+  bg:'<rect x="3" y="3" width="18" height="18" rx="4" stroke-dasharray="2.8 2.6"/><circle class="f" cx="12" cy="10" r="3.2"/><path class="f" d="M6.3 19.2c.6-2.9 2.8-4.5 5.7-4.5s5.1 1.6 5.7 4.5z"/>',
+  fx:'<path d="M4 5h1.6M10.4 5H20M4 12h9.6M18.4 12H20M4 19h4.1M12.9 19H20"/><circle class="f" cx="8" cy="5" r="2.4"/><circle class="f" cx="16" cy="12" r="2.4"/><circle class="f" cx="10.5" cy="19" r="2.4"/>',
+  joint:'<rect class="f" x="2.5" y="5" width="8.5" height="14" rx="2.2"/><rect class="f" x="13" y="5" width="8.5" height="14" rx="2.2"/><circle cx="6.75" cy="10.3" r="1.5"/><circle cx="17.25" cy="10.3" r="1.5"/><path d="M4.4 16.6c.4-1.5 1.3-2.2 2.35-2.2s1.95.7 2.35 2.2M14.9 16.6c.4-1.5 1.3-2.2 2.35-2.2s1.95.7 2.35 2.2"/>',
+  undo, redo:m(undo), rotl:rot, rotr:m(rot),
+  add:'<rect class="f" x="2.5" y="3.5" width="15" height="15" rx="3"/><path d="M2.8 14.5l4.2-4 3.6 3.2 2.4-2 4 3.8"/><circle cx="7" cy="8" r="1.3"/><circle cx="18" cy="18" r="4.8" class="s"/><path d="M18 15.6v4.8M15.6 18h4.8" style="stroke:var(--ic-bg,#fff)" stroke-width="1.8"/>',
+  phone:'<rect class="f" x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 9.8V8.3a.8.8 0 01.8-.8h1.2M14.5 9.8V8.3a.8.8 0 00-.8-.8h-1.2M9.5 13v1.5a.8.8 0 00.8.8h1.2M14.5 13v1.5a.8.8 0 01-.8.8h-1.2M8.8 11.4h6.4M10.6 19h2.8"/>',
+  down:'<path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5"/><path class="f" d="M3.5 15.5H5V18a1 1 0 001 1h12a1 1 0 001-1v-2.5h1.5V19a2 2 0 01-2 2h-15a2 2 0 01-2-2z"/>',
+  print:'<path class="f" d="M7 14h10v7H7z"/><path d="M7 9V3.5h10V9"/><path d="M7 17.5H4.5A1.5 1.5 0 013 16v-5.5A1.5 1.5 0 014.5 9h15a1.5 1.5 0 011.5 1.5V16a1.5 1.5 0 01-1.5 1.5H17"/><path d="M9.5 17.5h5"/>',
+  home:'<path class="f" d="M5 11l7-6 7 6v8a1 1 0 01-1 1H6a1 1 0 01-1-1z"/><path d="M3.5 12L12 4.5 20.5 12M10 20v-5h4v5"/>',
+  back:'<path d="M11 5l-7 7 7 7M4.5 12H20"/>',
+  wand:'<path d="M4 20l9.5-9.5" stroke-width="2.6"/><path class="f" d="M17 3.5l1.2 2.8 2.8 1.2-2.8 1.2L17 11.5l-1.2-2.8-2.8-1.2 2.8-1.2z"/><path d="M6 3.5v3M4.5 5h3M19.5 14.5v3M18 16h3"/>',
+  autocrop:'<path d="M6.5 2v14.5A1.5 1.5 0 008 18h7M2 6.5h14.5A1.5 1.5 0 0118 8v4"/><path class="f" d="M18.5 12.5l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1z"/>',
+  check:'<path d="M4.5 12.5l5 5 10-11"/>',
+  resetframe:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke-dasharray="3 2.6"/><path d="M15 9.2A4 4 0 107.7 13M15.4 5.8v3.6h-3.6"/>',
+  reset:'<path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  restore:'<path class="f" d="M20.5 3.5c-5.2.4-9.4 3.8-11 8l3 3c4.2-1.6 7.6-5.8 8-11z"/><path d="M9.5 11.5C6.8 11.2 4.8 13 4.8 15.8c0 1.5-.9 2.6-2.3 3.2 3.2 1.1 7.1.5 8.2-2.4"/>',
+  eraser:'<path class="f" d="M8.5 20.5L3.7 15.7a2 2 0 010-2.8l8.9-8.9a2 2 0 012.8 0l5 5a2 2 0 010 2.8l-8.5 8.7z"/><path d="M8.5 20.5H21M7.5 9.5l7 7"/>',
+  off:'<circle class="f" cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  eye, eyeoff:'<path class="f" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" opacity=".5"/><circle cx="12" cy="12" r="3" opacity=".5"/><path d="M3.5 3.5l17 17"/>',
+  trash:'<path d="M4 7h16"/><path class="f" d="M6 7l1 12.2a1 1 0 001 .8h8a1 1 0 001-.8L18 7z"/><path d="M9.5 7V4.5h5V7M10 11v5M14 11v5"/>',
+  grip:'<g class="s"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  link:'<path d="M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1"/>',
+  chl:'<path d="M15 5l-7 7 7 7"/>', chr:'<path d="M9 5l7 7-7 7"/>',
+  pdf:'<path class="f" d="M6 2.5h8l5 5V20a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 015 20V4A1.5 1.5 0 016 2.5z"/><path d="M14 2.5v5h5M8.5 15h7M8.5 18h4"/>',
+  image:img,
+  minus:'<path d="M5 12h14"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  warn:'<path class="f" d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+  palette:'<path class="f" d="M12 3a9 9 0 100 18c1.3 0 1.9-.9 1.5-2-.5-1.3.2-2.6 1.6-2.6H17a4 4 0 004-4c0-5-4-9.4-9-9.4z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.5" cy="7.3" r="1.1"/><circle cx="15" cy="7.8" r="1.1"/>'
+ };
+})();
+const ico=n=>'<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">'+(ICO[n]||'')+'</svg></span>';
+const hydrate=root=>(root||document).querySelectorAll('i.ic[data-i]').forEach(e=>{if(e.dataset.d)return;e.dataset.d='1';e.innerHTML='<svg viewBox="0 0 24 24" focusable="false">'+(ICO[e.dataset.i]||'')+'</svg>'});
+/* সাইটের "Support Us" ভাসমান বোতাম এই পেজে দেখাবে না */
+(()=>{const hide=()=>document.querySelectorAll('[class^="sk-widget"],[class*=" sk-widget"]').forEach(e=>{e.style.setProperty('display','none','important')});
+ hide();try{new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
 const PREV=1000,MAXSIDE=2400,DPI=300,MANSIDE=1000,IN=25.4;
 
 /* ---------- মাপ ও কাগজ ---------- */
@@ -167,8 +213,8 @@ function coverInto(src,w,h){
 const snap=it=>({base:it.base,cut:it.cut,man:cloneC(it.man),tilt:it.tilt,rm:{...it.rm,ref:it.rm.ref&&it.rm.ref.slice()},bg:it.bg,adj:{...it.adj},parts:it.parts?it.parts.map(p=>({...p})):null});
 const restore=(it,s)=>{it.base=s.base;it.cut=s.cut;it.man=s.man;it.tilt=s.tilt;it.rm=s.rm;it.bg=s.bg;it.adj=s.adj;it.parts=s.parts;it.jdirty=false};
 function pushHist(it){it.hist.push(snap(it));if(it.hist.length>15)it.hist.shift();it.fut=[]}
-function undo(){const it=cur();if(!it||!it.hist.length)return;it.fut.push(snap(it));restore(it,it.hist.pop());S.noFrame=false;S.crop=null;S.quad=null;changed(it,true)}
-function redo(){const it=cur();if(!it||!it.fut.length)return;it.hist.push(snap(it));restore(it,it.fut.pop());S.noFrame=false;S.crop=null;S.quad=null;changed(it,true)}
+function undo(){const it=cur();if(!it||!it.hist.length)return;it.fut.push(snap(it));restore(it,it.hist.pop());S.crop=null;S.quad=null;changed(it,true)}
+function redo(){const it=cur();if(!it||!it.fut.length)return;it.hist.push(snap(it));restore(it,it.fut.pop());S.crop=null;S.quad=null;changed(it,true)}
 function bump(it){it.ver++;it.pvc=null;it.ph=null}
 function changed(it,sync){
  bump(it);draw();thumb(it);renderTray();schedSheet();
@@ -347,7 +393,6 @@ async function cropOne(it){
   f=maskFrame(m,rt,W,H);
  }
  if(!f){const fw=Math.min(W*.82,H*.82*rt);f=frameFrom(W/2,H*.12,fw/rt,rt,W,H)}
- if(it===cur())S.noFrame=true;
  xform(cropC(f),null,false,it);
 }
 async function bulkRun(kind,list){
@@ -391,7 +436,7 @@ function draw(){
  cg.drawImage(pv,0,0);
  const W=pv.width,H=pv.height,s=W/(cv.clientWidth||W);
  if(S.tab==='crop'&&S.quad)drawQuad(W,H,s);
- if(S.tab==='crop'&&!S.quad&&!S.noFrame){
+ if(S.tab==='crop'&&!S.quad){
   if(!S.crop)initCrop(W,H);
   const f=S.crop,x=f.x*W,y=f.y*H,w=f.w*W,h=f.h*H;
   cg.fillStyle='rgba(15,23,42,.55)';
@@ -511,7 +556,6 @@ cv.addEventListener('pointerdown',e=>{
  const it=cur();if(!it)return;
  const r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
  if(S.tab==='jt'&&it.parts){jtDown(e,it,nx,ny);return}
- if(S.tab==='crop'&&S.noFrame){S.noFrame=false;draw();return}
  if(S.tab==='bg'&&S.brush){
   if(it.tilt)xform(c=>c);
   pushHist(it);stroke={last:null};cv.setPointerCapture(e.pointerId);paint(it,nx,ny);e.preventDefault();return;
@@ -569,8 +613,8 @@ cv.addEventListener('wheel',e=>{
 
 /* ---------- ছবির ট্রে (এডিটর) ---------- */
 function thumb(it){it.th=render(it,120)}
-const SVG_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const SVG_EYE0='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.2M6.5 6.6A16.6 16.6 0 002 12s3.6 7 10 7a10 10 0 004.1-.9M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+const SVG_EYE=ico('eye');
+const SVG_EYE0=ico('eyeoff');
 function rename(it,nm){
  const inp=document.createElement('input');inp.className='nm-i';inp.value=it.name;nm.replaceWith(inp);inp.focus();inp.select();
  let fin=false;const done=()=>{if(fin)return;fin=true;it.name=inp.value.trim().slice(0,30)||it.name;renderTray();if(S.view)renderPvList()};
@@ -597,7 +641,7 @@ function renderTray(){
  S.items.forEach((it,i)=>{
   if(!it.th)thumb(it);
   const d=document.createElement('div');d.className='ps-ly'+(i===S.cur?' on':'')+(it.hide?' off':'');
-  const gr=document.createElement('span');gr.className='gr';gr.textContent='⋮⋮';gr.title=T('ধরে টেনে ওপর-নিচ করুন','Drag to reorder');
+  const gr=document.createElement('span');gr.className='gr';gr.innerHTML=ico('grip');gr.title=T('ধরে টেনে ওপর-নিচ করুন','Drag to reorder');
   gr.onpointerdown=e=>startReorder(e,i,d);d.appendChild(gr);
   const ey=document.createElement('button');ey.type='button';ey.className='ey';ey.innerHTML=it.hide?SVG_EYE0:SVG_EYE;
   ey.title=it.hide?T('প্রিন্ট শিটে যোগ করুন','Show in print sheet'):T('প্রিন্ট শিট থেকে লুকান','Hide from print sheet');
@@ -612,9 +656,9 @@ function renderTray(){
    lb.appendChild(ck);lb.appendChild(document.createTextNode(' '+T('যৌথ','Joint')));inf.appendChild(lb);
   }
   d.appendChild(inf);
-  const x=document.createElement('button');x.type='button';x.className='rm';x.textContent='✕';x.setAttribute('aria-label','remove');
+  const x=document.createElement('button');x.type='button';x.className='rm';x.innerHTML=ico('close');x.setAttribute('aria-label','remove');
   x.onclick=e=>{e.stopPropagation();removeItem(i)};d.appendChild(x);
-  d.onclick=()=>{if(i!==S.cur){S.cur=i;S.noFrame=false;S.crop=null;S.quad=null;syncPanel();draw();renderTray();updTop()}};
+  d.onclick=()=>{if(i!==S.cur){S.cur=i;S.crop=null;S.quad=null;syncPanel();draw();renderTray();updTop()}};
   box.appendChild(d);
  });
  updJoint();
@@ -641,7 +685,7 @@ async function makeJoint(){
    return{c,k,s:1,cx:w/2,cy,cx0:w/2,cy0:cy,bg:it.bg};
   });
   const it=newItem(T('যৌথ','joint'),mk(w,h));it.joint=sel.length;it.pp=4;it.st=0;it.parts=parts;it.jw=w;it.jh=h;jtBuild(it);
-  S.items.forEach(x=>x.sel=false);S.items.push(it);S.cur=S.items.length-1;S.noFrame=false;S.crop=null;S.quad=null;S.jp=0;
+  S.items.forEach(x=>x.sel=false);S.items.push(it);S.cur=S.items.length-1;S.crop=null;S.quad=null;S.jp=0;
   syncPanel();setTab('jt');renderTray();updTop();schedSheet();if(S.view)renderPvList();
   PG.toast(T('যৌথ ছবি তৈরি হয়েছে — ছবি টেনে সরান, কোণা টেনে বড়-ছোট করুন','Joint photo created — drag to move, drag a corner to resize'));
  }catch(e){console.error(e);PG.toast(T('কাজটি হয়নি','Failed'))}finally{PG.busy()}
@@ -675,7 +719,7 @@ async function addFiles(fs,quiet){
  }finally{if(!quiet)PG.busy()}
  if(S.items.length>first){
   const keep=quiet&&first>0;   // ফোনের ছবি এলে চলতি ছবি বদলায় না
-  if(!keep){S.cur=first;S.noFrame=false;S.crop=null;S.quad=null}
+  if(!keep){S.cur=first;S.crop=null;S.quad=null}
   document.documentElement.classList.add('ps-app');
   $('#drop').classList.add('hidden');$('#work').classList.remove('hidden');
   if(keep){renderTray();updTop()}else{syncPanel();draw();renderTray();updTop()}
@@ -708,8 +752,8 @@ function phUI(){
   h+='<div class="ps-qr"><canvas id="phq"></canvas><div class="foot">'+T('কাস্টমার ফোনের ক্যামেরা দিয়ে QR স্ক্যান করুন','The customer scans this QR with the phone camera')+'</div></div>'
    +'<div class="foot">'+T('QR না হলে ফোনে ','No QR? On the phone open ')+'<b>'+location.host+'/send</b>'+T(' খুলে এই কোড দিন',' and type this code')+'</div>'
    +'<div class="ps-code">'+ph.code+'</div>'
-   +'<div class="ps-two"><button type="button" class="btn" data-ph="copy">🔗 '+T('লিংক কপি','Copy link')+'</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">WhatsApp</a></div>'
-   +'<div class="ps-ok">'+(phOn()?'📱 '+T('ফোন যুক্ত · পাওয়া ছবি: ','Phone connected · photos received: ')+bnum(ph.n):T('ফোনের জন্য অপেক্ষা করা হচ্ছে…','Waiting for phone…'))+'</div>'
+   +'<div class="ps-two"><button type="button" class="btn" data-ph="copy">'+ico('link')+'<span>'+T('লিংক কপি','Copy link')+'</span></button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">WhatsApp</a></div>'
+   +'<div class="ps-ok">'+(phOn()?ico('phone')+' '+T('ফোন যুক্ত · পাওয়া ছবি: ','Phone connected · photos received: ')+bnum(ph.n):T('ফোনের জন্য অপেক্ষা করা হচ্ছে…','Waiting for phone…'))+'</div>'
    +'<button type="button" class="btn w" data-ph="stop">'+T('সংযোগ বন্ধ করুন','Stop receiving')+'</button>';
  }else if(ph.err){
   h+='<p class="ps-note">'+ph.st+'</p><button type="button" class="btn pri w" data-ph="retry">'+T('আবার চেষ্টা করুন','Try again')+'</button>';
@@ -789,13 +833,14 @@ function updTop(){const it=cur();$('#un').disabled=!it||!it.hist.length;$('#re')
 
 /* ---------- টুল ট্যাব ---------- */
 function setTab(t){
- S.tab=t;S.pick=false;cv.style.cursor='';if(t==='crop')S.noFrame=false;if(t==='bg')aiWarm();
+ S.tab=t;S.pick=false;cv.style.cursor='';if(t==='bg')aiWarm();
  $$('.ps-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
  $$('.ps-pane[data-pane]').forEach(p=>p.classList.toggle('hidden',p.dataset.pane!==t));
  brushUI();draw();
 }
 $$('.ps-tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-$('#cr').onclick=()=>{S.noFrame=false;S.crop=null;S.quad=null;draw()};
+$('#free').onchange=e=>{S.free=e.target.checked;S.crop=null;S.quad=null;draw()};
+$('#cr').onclick=()=>{S.crop=null;S.quad=null;draw()};
 $('#ca').onclick=()=>{
  if(S.quad){
   const q=S.quad.map(p=>p.slice());
@@ -804,7 +849,7 @@ $('#ca').onclick=()=>{
   setTimeout(()=>{try{xform(warpC(q,S.free?0:ratio()),T('ছবি সোজা হয়েছে','Straightened'))}catch(e){console.error(e);PG.toast(T('কাজটি হয়নি','Failed'))}finally{PG.busy()}},30);
   return;
  }
- if(!S.crop)return;S.noFrame=true;xform(cropC({...S.crop}),T('ক্রপ হয়েছে','Cropped'));
+ if(!S.crop)return;xform(cropC({...S.crop}),T('ক্রপ হয়েছে','Cropped'));
 };
 $('#quad').onchange=e=>{const it=cur();if(!it){e.target.checked=false;return}if(e.target.checked)makeQuad();else{S.quad=null;draw()}};
 $('#rl').onclick=()=>xform(rotC(-1));
@@ -917,7 +962,7 @@ function renderPvList(){
   const c=document.createElement('canvas');c.width=it.th.width;c.height=it.th.height;c.getContext('2d').drawImage(it.th,0,0);
   const tw=document.createElement('div');tw.className='pv-thumb';tw.appendChild(c);
   const rb=document.createElement('button');rb.type='button';rb.className='pv-rot'+(it.rot?' on':'');rb.title=T('এই ছবি ঘুরিয়ে বসান (৯০°)','Rotate this photo (90°)');
-  rb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5"/></svg>';
+  rb.innerHTML=ico('rotr');
   rb.onclick=()=>{it.rot=!it.rot;rb.classList.toggle('on',!!it.rot);schedSheet()};
   tw.appendChild(rb);row.appendChild(tw);
   const info=document.createElement('div');info.className='pv-i';
@@ -935,10 +980,10 @@ function renderPvList(){
   row.appendChild(info);
   const act=document.createElement('div');act.className='act';
   const eyeB=document.createElement('button');eyeB.type='button';eyeB.title=T('প্রিন্টে আনুন/সরান','Show/hide on sheet');
-  eyeB.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-  eyeB.onclick=()=>{it.hide=!it.hide;row.classList.toggle('off',it.hide);schedSheet()};row.classList.toggle('off',!!it.hide);
+  eyeB.innerHTML=ico('eye');
+  eyeB.onclick=()=>{it.hide=!it.hide;row.classList.toggle('off',it.hide);eyeB.innerHTML=ico(it.hide?'eyeoff':'eye');schedSheet()};eyeB.innerHTML=ico(it.hide?'eyeoff':'eye');row.classList.toggle('off',!!it.hide);
   const x=document.createElement('button');x.type='button';x.className='rm';x.title=T('মুছুন','Delete');
-  x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+  x.innerHTML=ico('trash');
   x.onclick=()=>removeItem(S.items.indexOf(it));
   act.appendChild(eyeB);act.appendChild(x);row.appendChild(act);
   box.appendChild(row);
@@ -1156,5 +1201,7 @@ PG.stay=()=>S.items.length>0;
 PG.title={bn:'ফটো স্টুডিও — ব্যাকগ্রাউন্ড রিমুভ, ক্রপ, এনহ্যান্স ও পাসপোর্ট/স্ট্যাম্প ছবির প্রিন্ট শিট (ফ্রি) | PDF ঘর',en:'Photo Studio — Remove Background, Crop, Enhance &amp; Print Passport Photo Sheets (Free) | PDF Ghor'};
 PG.cb.push(()=>{try{renderTray();syncPanel();updTop();if(S.view){renderPvList();schedSheet()}}catch(e){console.error(e)}});
 PG.ps={keyMask,layout,S,render};
+hydrate();
+$$('button[data-tt],a[data-tt]').forEach(b=>{if(!b.title){const p=b.dataset.tt.split('|');b.title=T(p[0],p[1]||p[0])}});
 showView();
 })();
