@@ -421,3 +421,20 @@ html.ps-app .ps-hd{height:60px}
  .ps-hd .btn{padding:0 11px}
 }
 .ps .ps-top #add{--ic-bg:#fff}
+
+
+/* ================= v5: খালি অবস্থা, যৌথ ছবির লেবেল ================= */
+.ps-stage{position:relative}
+.ps-empty{display:none;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:360px;padding:34px 28px;border:2px dashed #b6d4cf;border-radius:16px;background:#fff;color:#334155}
+.ps-stage.empty canvas{display:none}
+.ps-stage.empty .ps-empty{display:flex}
+.ps-stage.dz .ps-empty{border-color:var(--g);background:var(--gs)}
+.ps-empty .em-ic{width:52px;height:52px;border-radius:14px;background:var(--gs);color:var(--g);display:flex;align-items:center;justify-content:center}
+.ps-empty .em-ic .ic{width:26px;height:26px}
+.ps-empty b{font-size:16px;color:#0f172a}
+.ps-empty small{color:#64748b;line-height:1.55;font-size:13px}
+.em-btns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center}
+#work.ps-none .ps-left,#work.ps-none .ps-right{opacity:.45;pointer-events:none}
+#work.ps-none #dl1,#work.ps-none #goprint{opacity:.5}
+.ps-ly .jl{display:flex;align-items:center;gap:5px;color:var(--g);font-size:12px;font-weight:600;margin-top:2px}
+.ps-ly .jl .ic{width:14px;height:14px}

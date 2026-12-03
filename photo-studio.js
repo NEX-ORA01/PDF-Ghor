@@ -8,7 +8,7 @@ const $=PG.$,$$=PG.$$,T=PG.t;
 /* ---------- আইকন সেট (ডুয়োটোন, নিজস্ব ডিজাইন) ---------- */
 const ICO=(()=>{
  const m=s=>'<g transform="matrix(-1 0 0 1 24 0)">'+s+'</g>';
- const rot='<path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/><rect class="f" x="9.3" y="8.2" width="5.4" height="7.6" rx="1.2"/>';
+ const rot='<path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/>';
  const undo='<path d="M9 5L4 10l5 5"/><path d="M4 10h10a5 5 0 010 10h-4"/>';
  const eye='<path class="f" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
  const img='<rect class="f" x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>';
@@ -19,7 +19,7 @@ const ICO=(()=>{
   fx:'<path d="M4 5h1.6M10.4 5H20M4 12h9.6M18.4 12H20M4 19h4.1M12.9 19H20"/><circle class="f" cx="8" cy="5" r="2.4"/><circle class="f" cx="16" cy="12" r="2.4"/><circle class="f" cx="10.5" cy="19" r="2.4"/>',
   joint:'<rect class="f" x="2.5" y="5" width="8.5" height="14" rx="2.2"/><rect class="f" x="13" y="5" width="8.5" height="14" rx="2.2"/><circle cx="6.75" cy="10.3" r="1.5"/><circle cx="17.25" cy="10.3" r="1.5"/><path d="M4.4 16.6c.4-1.5 1.3-2.2 2.35-2.2s1.95.7 2.35 2.2M14.9 16.6c.4-1.5 1.3-2.2 2.35-2.2s1.95.7 2.35 2.2"/>',
   undo, redo:m(undo), rotl:rot, rotr:m(rot),
-  add:'<rect class="f" x="2.5" y="3.5" width="15" height="15" rx="3"/><path d="M2.8 14.5l4.2-4 3.6 3.2 2.4-2 4 3.8"/><circle cx="7" cy="8" r="1.3"/><circle cx="18" cy="18" r="4.8" class="s"/><path d="M18 15.6v4.8M15.6 18h4.8" style="stroke:var(--ic-bg,#fff)" stroke-width="1.8"/>',
+  add:'<path d="M12.5 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-6.5"/><path d="M4.5 17.5l4.2-4.2a1.5 1.5 0 012.1 0l2.7 2.7M13.5 16l1.3-1.3a1.5 1.5 0 012.1 0L20 17.7"/><circle cx="9" cy="9.2" r="1.5"/><path d="M17.5 3v6M14.5 6h6"/>',
   phone:'<rect class="f" x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 9.8V8.3a.8.8 0 01.8-.8h1.2M14.5 9.8V8.3a.8.8 0 00-.8-.8h-1.2M9.5 13v1.5a.8.8 0 00.8.8h1.2M14.5 13v1.5a.8.8 0 01-.8.8h-1.2M8.8 11.4h6.4M10.6 19h2.8"/>',
   down:'<path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5"/><path class="f" d="M3.5 15.5H5V18a1 1 0 001 1h12a1 1 0 001-1v-2.5h1.5V19a2 2 0 01-2 2h-15a2 2 0 01-2-2z"/>',
   print:'<path class="f" d="M7 14h10v7H7z"/><path d="M7 9V3.5h10V9"/><path d="M7 17.5H4.5A1.5 1.5 0 013 16v-5.5A1.5 1.5 0 014.5 9h15a1.5 1.5 0 011.5 1.5V16a1.5 1.5 0 01-1.5 1.5H17"/><path d="M9.5 17.5h5"/>',
@@ -435,6 +435,7 @@ function draw(){
  if(cv.width!==pv.width||cv.height!==pv.height){cv.width=pv.width;cv.height=pv.height}
  cg.drawImage(pv,0,0);
  const W=pv.width,H=pv.height,s=W/(cv.clientWidth||W);
+ if(it.joint&&it.parts)drawSeams(it,W,H,s);
  if(S.tab==='crop'&&S.quad)drawQuad(W,H,s);
  if(S.tab==='crop'&&!S.quad){
   if(!S.crop)initCrop(W,H);
@@ -511,11 +512,22 @@ function syncJts(){
  const v=Math.round(p.s*100),e=$('#jts');if(e)e.value=v;const o=$('#vjts');if(o)o.textContent=v;
  const l=$('#jtl');if(l)l.textContent=T('ছবি ','Photo ')+(Math.min(S.jp,it.parts.length-1)+1)+' / '+it.parts.length;
 }
+const LINKP=new Path2D('M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1');
+/* জোড়ার জায়গা: সাদা রেখা + মাঝখানে লিংক-চিহ্ন (শুধু স্ক্রিনে দেখায়, ডাউনলোড/প্রিন্টে আসে না) */
+function drawSeams(it,W,H,s){
+ const n=it.parts.length;
+ for(let k=1;k<n;k++){
+  const x=Math.round(k*W/n),y=H/2,r=14*s;
+  cg.save();cg.shadowColor='rgba(15,23,42,.4)';cg.shadowBlur=5*s;cg.strokeStyle='#fff';cg.lineWidth=2*s;
+  cg.beginPath();cg.moveTo(x,0);cg.lineTo(x,H);cg.stroke();cg.restore();
+  cg.save();cg.shadowColor='rgba(15,23,42,.35)';cg.shadowBlur=8*s;cg.shadowOffsetY=2*s;cg.fillStyle='#fff';
+  cg.beginPath();cg.arc(x,y,r,0,7);cg.fill();cg.restore();
+  cg.save();cg.strokeStyle='#0f766e';cg.lineWidth=2*s;cg.beginPath();cg.arc(x,y,r,0,7);cg.stroke();
+  cg.translate(x-9*s,y-9*s);cg.scale(.75*s,.75*s);cg.lineWidth=2.1;cg.lineCap='round';cg.lineJoin='round';cg.stroke(LINKP);cg.restore();
+ }
+}
 function drawJt(it,W,H,s){
  const n=it.parts.length,cw=W/n,i=Math.min(S.jp,n-1);
- cg.save();cg.strokeStyle='rgba(255,255,255,.95)';cg.lineWidth=1*s;cg.setLineDash([6*s,4*s]);cg.beginPath();
- for(let k=1;k<n;k++){cg.moveTo(k*cw,0);cg.lineTo(k*cw,H)}
- cg.stroke();cg.restore();
  cg.strokeStyle='#0f766e';cg.lineWidth=3*s;cg.strokeRect(i*cw+1.5*s,1.5*s,cw-3*s,H-3*s);
  cg.fillStyle='#fff';const z=11*s;
  [[i*cw,0],[(i+1)*cw,0],[i*cw,H],[(i+1)*cw,H]].forEach(p=>{cg.fillRect(clamp(p[0]-z/2,0,W-z),clamp(p[1]-z/2,0,H-z),z,z)});
@@ -616,8 +628,8 @@ function thumb(it){it.th=render(it,120)}
 const SVG_EYE=ico('eye');
 const SVG_EYE0=ico('eyeoff');
 function rename(it,nm){
- const inp=document.createElement('input');inp.className='nm-i';inp.value=it.name;nm.replaceWith(inp);inp.focus();inp.select();
- let fin=false;const done=()=>{if(fin)return;fin=true;it.name=inp.value.trim().slice(0,30)||it.name;renderTray();if(S.view)renderPvList()};
+ const inp=document.createElement('input');inp.className='nm-i';inp.value=it.jn?T('যৌথ','Joint'):it.name;nm.replaceWith(inp);inp.focus();inp.select();
+ let fin=false;const done=()=>{if(fin)return;fin=true;{const v=inp.value.trim().slice(0,30);if(v){it.name=v;it.jn=0}}renderTray();if(S.view)renderPvList()};
  inp.onblur=done;inp.onclick=e=>e.stopPropagation();
  inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape'){inp.value=it.name;inp.blur()}};
 }
@@ -648,12 +660,15 @@ function renderTray(){
   ey.onclick=e=>{e.stopPropagation();it.hide=!it.hide;renderTray();schedSheet();if(S.view)renderPvList()};d.appendChild(ey);
   const cvs=document.createElement('canvas');cvs.width=it.th.width;cvs.height=it.th.height;cvs.getContext('2d').drawImage(it.th,0,0);d.appendChild(cvs);
   const inf=document.createElement('div');inf.className='inf';
-  const nm=document.createElement('div');nm.className='nm';nm.textContent=it.name+(it.joint?' ×'+it.joint:'');nm.title=T('নাম বদলাতে ডাবল-ক্লিক করুন','Double-click to rename');
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=(it.jn?T('যৌথ','Joint'):it.name)+(it.joint?' ×'+it.joint:'');nm.title=T('নাম বদলাতে ডাবল-ক্লিক করুন','Double-click to rename');
   nm.ondblclick=e=>{e.stopPropagation();rename(it,nm)};inf.appendChild(nm);
   if(!it.joint){
    const lb=document.createElement('label');lb.className='jk';lb.onclick=e=>e.stopPropagation();
    const ck=document.createElement('input');ck.type='checkbox';ck.checked=!!it.sel;ck.onchange=()=>{it.sel=ck.checked;updJoint()};
    lb.appendChild(ck);lb.appendChild(document.createTextNode(' '+T('যৌথ','Joint')));inf.appendChild(lb);
+  }else{
+   const jl=document.createElement('div');jl.className='jl';
+   jl.innerHTML=ico('link')+'<span>'+T(String(it.joint).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])+'টি ছবি জোড়া',it.joint+' photos joined')+'</span>';inf.appendChild(jl);
   }
   d.appendChild(inf);
   const x=document.createElement('button');x.type='button';x.className='rm';x.innerHTML=ico('close');x.setAttribute('aria-label','remove');
@@ -666,7 +681,7 @@ function renderTray(){
 function removeItem(i){
  if(i<0)return;
  S.items.splice(i,1);if(i<S.cur)S.cur--;S.cur=Math.max(0,Math.min(S.cur,S.items.length-1));S.crop=null;S.quad=null;
- if(!S.items.length){$('#work').classList.add('hidden');$('#drop').classList.remove('hidden');document.documentElement.classList.remove('ps-app');if(location.hash==='#print')leavePrint();return}
+ if(!S.items.length){S.cur=-1;S.jp=0;S.pp={key:'1.5x1.9',w:PSIZES[0][3],h:PSIZES[0][4]};syncSize('pp');setEmpty(true);updTabs();renderTray();updTop();draw();if(location.hash==='#print')leavePrint();return}
  syncPanel();draw();renderTray();updTop();schedSheet();if(S.view)renderPvList();
 }
 function updJoint(){
@@ -684,7 +699,7 @@ async function makeJoint(){
    const c=render(it,Math.max(w,h)*2),k=Math.max(w/c.width,h/c.height),dh=c.height*k,cy=(h-dh)*.3+dh/2;
    return{c,k,s:1,cx:w/2,cy,cx0:w/2,cy0:cy,bg:it.bg};
   });
-  const it=newItem(T('যৌথ','joint'),mk(w,h));it.joint=sel.length;it.pp=4;it.st=0;it.parts=parts;it.jw=w;it.jh=h;jtBuild(it);
+  const it=newItem(T('যৌথ','joint'),mk(w,h));it.joint=sel.length;it.jn=1;it.pp=4;it.st=0;it.parts=parts;it.jw=w;it.jh=h;jtBuild(it);
   S.items.forEach(x=>x.sel=false);S.items.push(it);S.cur=S.items.length-1;S.crop=null;S.quad=null;S.jp=0;
   syncPanel();setTab('jt');renderTray();updTop();schedSheet();if(S.view)renderPvList();
   PG.toast(T('যৌথ ছবি তৈরি হয়েছে — ছবি টেনে সরান, কোণা টেনে বড়-ছোট করুন','Joint photo created — drag to move, drag a corner to resize'));
@@ -721,7 +736,7 @@ async function addFiles(fs,quiet){
   const keep=quiet&&first>0;   // ফোনের ছবি এলে চলতি ছবি বদলায় না
   if(!keep){S.cur=first;S.crop=null;S.quad=null}
   document.documentElement.classList.add('ps-app');
-  $('#drop').classList.add('hidden');$('#work').classList.remove('hidden');
+  $('#drop').classList.add('hidden');$('#work').classList.remove('hidden');setEmpty(false);
   if(keep){renderTray();updTop()}else{syncPanel();draw();renderTray();updTop()}
   schedSheet();if(S.view)renderPvList();
  }
@@ -802,6 +817,14 @@ $('#phd').addEventListener('click',async e=>{
 });
 PG.drop($('#drop'),$('#inp'),addFiles);
 $('#add').onclick=()=>$('#inp').click();
+/* ছবি না থাকলেও স্টুডিও খোলা থাকে — মাঝখানে ফাঁকা অবস্থা দেখায় */
+const stage=$('.ps-stage');
+function setEmpty(on){stage.classList.toggle('empty',on);$('#work').classList.toggle('ps-none',on)}
+$('#emptyadd').onclick=()=>$('#inp').click();
+$('#emptyph').onclick=()=>openPh();
+stage.addEventListener('dragover',e=>{if(!S.items.length){e.preventDefault();stage.classList.add('dz')}});
+stage.addEventListener('dragleave',()=>stage.classList.remove('dz'));
+stage.addEventListener('drop',e=>{if(S.items.length)return;e.preventDefault();stage.classList.remove('dz');addFiles([...(e.dataTransfer.files||[])])});
 document.addEventListener('paste',e=>{
  const dt=e.clipboardData;if(!dt)return;
  let fs=[...(dt.files||[])].filter(f=>/^image\//.test(f.type));
@@ -1197,9 +1220,13 @@ onc('#autoCrop',async()=>{
 });
 
 /* ভাষা বদল: ছবি থাকলে পেজ রিলোড ছাড়াই (site.js এটা PG.stay দিয়ে জানে) */
-PG.stay=()=>S.items.length>0;
+PG.stay=()=>S.items.length>0||!$('#work').classList.contains('hidden');
 PG.title={bn:'ফটো স্টুডিও — ব্যাকগ্রাউন্ড রিমুভ, ক্রপ, এনহ্যান্স ও পাসপোর্ট/স্ট্যাম্প ছবির প্রিন্ট শিট (ফ্রি) | PDF ঘর',en:'Photo Studio — Remove Background, Crop, Enhance &amp; Print Passport Photo Sheets (Free) | PDF Ghor'};
-PG.cb.push(()=>{try{renderTray();syncPanel();updTop();if(S.view){renderPvList();schedSheet()}}catch(e){console.error(e)}});
+function relabel(){
+ [['#size',PSIZES],['#pvpp',PSIZES],['#pvst',SSIZES],['#paper',PAPERS]].forEach(([id,list])=>{const el=$(id);if(!el)return;[...el.options].forEach(o=>{const z=list.find(x=>x[0]===o.value);if(z)o.textContent=T(z[1],z[2])})});
+ $$('button[data-tt],a[data-tt]').forEach(b=>{const p=b.dataset.tt.split('|');b.title=T(p[0],p[1]||p[0])});
+}
+PG.cb.push(()=>{try{relabel();renderTray();syncPanel();updTop();if(S.view){renderPvList();schedSheet()}}catch(e){console.error(e)}});
 PG.ps={keyMask,layout,S,render};
 hydrate();
 $$('button[data-tt],a[data-tt]').forEach(b=>{if(!b.title){const p=b.dataset.tt.split('|');b.title=T(p[0],p[1]||p[0])}});
