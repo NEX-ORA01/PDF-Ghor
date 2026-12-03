@@ -5,49 +5,11 @@
 (()=>{
 'use strict';
 const $=PG.$,$$=PG.$$,T=PG.t;
-/* ---------- আইকন সেট (ডুয়োটোন, নিজস্ব ডিজাইন) ---------- */
-const ICO=(()=>{
- const m=s=>'<g transform="matrix(-1 0 0 1 24 0)">'+s+'</g>';
- const rot='<path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/>';
- const undo='<path d="M9 5L4 10l5 5"/><path d="M4 10h10a5 5 0 010 10h-4"/>';
- const eye='<path class="f" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
- const img='<rect class="f" x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>';
- const brk=(y,a,b,c)=>'';
- return {
-  crop:'<path class="f" d="M8 8h9v9H8z"/><path d="M6.5 2v14.5a1.5 1.5 0 001.5 1.5h14M2 6.5h14.5A1.5 1.5 0 0118 8v14"/>',
-  bg:'<rect x="3" y="3" width="18" height="18" rx="4" stroke-dasharray="2.8 2.6"/><circle class="f" cx="12" cy="10" r="3.2"/><path class="f" d="M6.3 19.2c.6-2.9 2.8-4.5 5.7-4.5s5.1 1.6 5.7 4.5z"/>',
-  fx:'<path d="M4 5h1.6M10.4 5H20M4 12h9.6M18.4 12H20M4 19h4.1M12.9 19H20"/><circle class="f" cx="8" cy="5" r="2.4"/><circle class="f" cx="16" cy="12" r="2.4"/><circle class="f" cx="10.5" cy="19" r="2.4"/>',
-  joint:'<rect class="f" x="2.5" y="5" width="8.5" height="14" rx="2.2"/><rect class="f" x="13" y="5" width="8.5" height="14" rx="2.2"/><circle cx="6.75" cy="10.3" r="1.5"/><circle cx="17.25" cy="10.3" r="1.5"/><path d="M4.4 16.6c.4-1.5 1.3-2.2 2.35-2.2s1.95.7 2.35 2.2M14.9 16.6c.4-1.5 1.3-2.2 2.35-2.2s1.95.7 2.35 2.2"/>',
-  undo, redo:m(undo), rotl:rot, rotr:m(rot),
-  add:'<path d="M12.5 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-6.5"/><path d="M4.5 17.5l4.2-4.2a1.5 1.5 0 012.1 0l2.7 2.7M13.5 16l1.3-1.3a1.5 1.5 0 012.1 0L20 17.7"/><circle cx="9" cy="9.2" r="1.5"/><path d="M17.5 3v6M14.5 6h6"/>',
-  phone:'<rect class="f" x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 9.8V8.3a.8.8 0 01.8-.8h1.2M14.5 9.8V8.3a.8.8 0 00-.8-.8h-1.2M9.5 13v1.5a.8.8 0 00.8.8h1.2M14.5 13v1.5a.8.8 0 01-.8.8h-1.2M8.8 11.4h6.4M10.6 19h2.8"/>',
-  down:'<path d="M12 3v11M7.5 10l4.5 4.5 4.5-4.5"/><path class="f" d="M3.5 15.5H5V18a1 1 0 001 1h12a1 1 0 001-1v-2.5h1.5V19a2 2 0 01-2 2h-15a2 2 0 01-2-2z"/>',
-  print:'<path class="f" d="M7 14h10v7H7z"/><path d="M7 9V3.5h10V9"/><path d="M7 17.5H4.5A1.5 1.5 0 013 16v-5.5A1.5 1.5 0 014.5 9h15a1.5 1.5 0 011.5 1.5V16a1.5 1.5 0 01-1.5 1.5H17"/><path d="M9.5 17.5h5"/>',
-  home:'<path class="f" d="M5 11l7-6 7 6v8a1 1 0 01-1 1H6a1 1 0 01-1-1z"/><path d="M3.5 12L12 4.5 20.5 12M10 20v-5h4v5"/>',
-  back:'<path d="M11 5l-7 7 7 7M4.5 12H20"/>',
-  wand:'<path d="M4 20l9.5-9.5" stroke-width="2.6"/><path class="f" d="M17 3.5l1.2 2.8 2.8 1.2-2.8 1.2L17 11.5l-1.2-2.8-2.8-1.2 2.8-1.2z"/><path d="M6 3.5v3M4.5 5h3M19.5 14.5v3M18 16h3"/>',
-  autocrop:'<path d="M6.5 2v14.5A1.5 1.5 0 008 18h7M2 6.5h14.5A1.5 1.5 0 0118 8v4"/><path class="f" d="M18.5 12.5l1.1 2.5 2.5 1.1-2.5 1.1-1.1 2.5-1.1-2.5-2.5-1.1 2.5-1.1z"/>',
-  check:'<path d="M4.5 12.5l5 5 10-11"/>',
-  resetframe:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke-dasharray="3 2.6"/><path d="M15 9.2A4 4 0 107.7 13M15.4 5.8v3.6h-3.6"/>',
-  reset:'<path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-  restore:'<path class="f" d="M20.5 3.5c-5.2.4-9.4 3.8-11 8l3 3c4.2-1.6 7.6-5.8 8-11z"/><path d="M9.5 11.5C6.8 11.2 4.8 13 4.8 15.8c0 1.5-.9 2.6-2.3 3.2 3.2 1.1 7.1.5 8.2-2.4"/>',
-  eraser:'<path class="f" d="M8.5 20.5L3.7 15.7a2 2 0 010-2.8l8.9-8.9a2 2 0 012.8 0l5 5a2 2 0 010 2.8l-8.5 8.7z"/><path d="M8.5 20.5H21M7.5 9.5l7 7"/>',
-  off:'<circle class="f" cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
-  eye, eyeoff:'<path class="f" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" opacity=".5"/><circle cx="12" cy="12" r="3" opacity=".5"/><path d="M3.5 3.5l17 17"/>',
-  trash:'<path d="M4 7h16"/><path class="f" d="M6 7l1 12.2a1 1 0 001 .8h8a1 1 0 001-.8L18 7z"/><path d="M9.5 7V4.5h5V7M10 11v5M14 11v5"/>',
-  grip:'<g class="s"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g>',
-  close:'<path d="M6 6l12 12M18 6L6 18"/>',
-  link:'<path d="M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1"/>',
-  chl:'<path d="M15 5l-7 7 7 7"/>', chr:'<path d="M9 5l7 7-7 7"/>',
-  pdf:'<path class="f" d="M6 2.5h8l5 5V20a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 015 20V4A1.5 1.5 0 016 2.5z"/><path d="M14 2.5v5h5M8.5 15h7M8.5 18h4"/>',
-  image:img,
-  minus:'<path d="M5 12h14"/>', plus:'<path d="M12 5v14M5 12h14"/>',
-  warn:'<path class="f" d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>',
-  palette:'<path class="f" d="M12 3a9 9 0 100 18c1.3 0 1.9-.9 1.5-2-.5-1.3.2-2.6 1.6-2.6H17a4 4 0 004-4c0-5-4-9.4-9-9.4z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.5" cy="7.3" r="1.1"/><circle cx="15" cy="7.8" r="1.1"/>'
- };
-})();
-const ico=n=>'<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">'+(ICO[n]||'')+'</svg></span>';
-const hydrate=root=>(root||document).querySelectorAll('i.ic[data-i]').forEach(e=>{if(e.dataset.d)return;e.dataset.d='1';e.innerHTML='<svg viewBox="0 0 24 24" focusable="false">'+(ICO[e.dataset.i]||'')+'</svg>'});
+/* ---------- চিহ্ন (NID প্রিন্ট পেজের মতো সাধারণ অক্ষর-চিহ্ন) ---------- */
+const ICO={undo:'↶',redo:'↷',rotl:'⟲',rotr:'⟳',add:'+',phone:'📱',down:'⬇',print:'🖨',home:'←',back:'←',wand:'✦',check:'✓',resetframe:'↺',reset:'↺',
+ eye:'👁',eyeoff:'⦸',trash:'🗑',grip:'⋮⋮',close:'✕',link:'🔗',chl:'‹',chr:'›',pdf:'⬇',image:'⬇',minus:'−',plus:'+',warn:'⚠',joint:'⧉'};
+const ico=n=>'<span class="ic" aria-hidden="true">'+(ICO[n]||'')+'</span>';
+const hydrate=root=>(root||document).querySelectorAll('i.ic[data-i]').forEach(e=>{if(e.dataset.d)return;e.dataset.d='1';e.textContent=ICO[e.dataset.i]||''});
 /* সাইটের "Support Us" ভাসমান বোতাম এই পেজে দেখাবে না */
 (()=>{const hide=()=>document.querySelectorAll('[class^="sk-widget"],[class*=" sk-widget"]').forEach(e=>{e.style.setProperty('display','none','important')});
  hide();try{new MutationObserver(hide).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
@@ -436,7 +398,7 @@ function draw(){
  cg.drawImage(pv,0,0);
  const W=pv.width,H=pv.height,s=W/(cv.clientWidth||W);
  if(S.tab==='crop'&&S.quad)drawQuad(W,H,s);
- if(S.tab==='crop'&&!S.quad){
+ if(S.tab==='crop'&&!S.quad&&(S.crop||!it.nof)){
   if(!S.crop)initCrop(W,H);
   const f=S.crop,x=f.x*W,y=f.y*H,w=f.w*W,h=f.h*H;
   cg.fillStyle='rgba(15,23,42,.55)';
@@ -562,6 +524,7 @@ cv.addEventListener('pointerdown',e=>{
  }
  if(S.tab!=='crop')return;
  if(e.ctrlKey&&!S.quad&&hit(e))makeQuad();
+ if(!S.quad&&!S.crop&&it.nof){cv.setPointerCapture(e.pointerId);drag={m:'new',nx,ny};e.preventDefault();return}   // ফ্রেম না থাকলে টেনে নতুন এলাকা বাছা
  const m=hit(e);if(!m)return;
  cv.setPointerCapture(e.pointerId);
  drag={m,nx,ny,f:S.crop&&{...S.crop},q:S.quad&&S.quad.map(p=>p.slice())};e.preventDefault();
@@ -576,12 +539,18 @@ cv.addEventListener('pointermove',e=>{
   return;
  }
  if(!drag){
-  if(S.tab==='crop'&&!S.pick){const m=hit(e);cv.style.cursor=!m?'default':m==='move'?'move':(m==='nw'||m==='se')?'nwse-resize':'nesw-resize'}
+  if(S.tab==='crop'&&!S.pick){const m=hit(e),itc=cur();cv.style.cursor=(!m&&!S.crop&&itc&&itc.nof&&!S.quad)?'crosshair':!m?'default':m==='move'?'move':(m==='nw'||m==='se')?'nwse-resize':'nesw-resize'}
   return;
  }
  if(S.quad){quadDrag(nx,ny);return}
  const f0=drag.f,W=cv.width,H=cv.height;
- if(drag.m==='move'){
+ if(drag.m==='new'){
+  const ax=drag.nx,ay=drag.ny,east=nx>=ax,south=ny>=ay,availW=east?1-ax:ax,availH=south?1-ay:ay;
+  let w=clamp(Math.abs(nx-ax),0,availW),h;
+  if(S.free)h=clamp(Math.abs(ny-ay),0,availH);
+  else{const rt=ratio();h=w*W/(H*rt);if(h>availH){h=availH;w=h*H*rt/W}}
+  S.crop=w>.02&&h>.02?{x:east?ax:ax-w,y:south?ay:ay-h,w,h}:null;
+ }else if(drag.m==='move'){
   S.crop={...f0,x:clamp(f0.x+nx-drag.nx,0,1-f0.w),y:clamp(f0.y+ny-drag.ny,0,1-f0.h)};
  }else{
   const east=drag.m==='ne'||drag.m==='se',south=drag.m==='sw'||drag.m==='se';
@@ -851,7 +820,7 @@ function setTab(t){
 }
 $$('.ps-tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 $('#free').onchange=e=>{S.free=e.target.checked;S.crop=null;S.quad=null;draw()};
-$('#cr').onclick=()=>{S.crop=null;S.quad=null;draw()};
+$('#cr').onclick=()=>{const it=cur();if(it)it.nof=false;S.crop=null;S.quad=null;draw()};
 $('#ca').onclick=()=>{
  if(S.quad){
   const q=S.quad.map(p=>p.slice());
@@ -861,7 +830,17 @@ $('#ca').onclick=()=>{
   return;
  }
  if(!S.crop)return;xform(cropC({...S.crop}),T('ক্রপ হয়েছে','Cropped'));
+ const it=cur();if(it){it.nof=true;S.crop=null;draw()}   // ক্রপের পর ফ্রেম মুছে যায়
 };
+/* কিবোর্ডে Enter চাপলে ক্রপ হবে */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+ const a=document.activeElement,tg=a&&a.tagName;
+ if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||tg==='BUTTON'||tg==='A')return;
+ if(S.tab!=='crop'||S.view||!cur()||!S.crop)return;
+ const d=$('#phd');if(d&&d.open)return;
+ e.preventDefault();$('#ca').click();
+});
 $('#quad').onchange=e=>{const it=cur();if(!it){e.target.checked=false;return}if(e.target.checked)makeQuad();else{S.quad=null;draw()}};
 $('#rl').onclick=()=>xform(rotC(-1));
 $('#rr').onclick=()=>xform(rotC(1));
