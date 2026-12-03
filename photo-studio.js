@@ -435,7 +435,6 @@ function draw(){
  if(cv.width!==pv.width||cv.height!==pv.height){cv.width=pv.width;cv.height=pv.height}
  cg.drawImage(pv,0,0);
  const W=pv.width,H=pv.height,s=W/(cv.clientWidth||W);
- if(it.joint&&it.parts)drawSeams(it,W,H,s);
  if(S.tab==='crop'&&S.quad)drawQuad(W,H,s);
  if(S.tab==='crop'&&!S.quad){
   if(!S.crop)initCrop(W,H);
@@ -512,22 +511,11 @@ function syncJts(){
  const v=Math.round(p.s*100),e=$('#jts');if(e)e.value=v;const o=$('#vjts');if(o)o.textContent=v;
  const l=$('#jtl');if(l)l.textContent=T('ছবি ','Photo ')+(Math.min(S.jp,it.parts.length-1)+1)+' / '+it.parts.length;
 }
-const LINKP=new Path2D('M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1');
-/* জোড়ার জায়গা: সাদা রেখা + মাঝখানে লিংক-চিহ্ন (শুধু স্ক্রিনে দেখায়, ডাউনলোড/প্রিন্টে আসে না) */
-function drawSeams(it,W,H,s){
- const n=it.parts.length;
- for(let k=1;k<n;k++){
-  const x=Math.round(k*W/n),y=H/2,r=14*s;
-  cg.save();cg.shadowColor='rgba(15,23,42,.4)';cg.shadowBlur=5*s;cg.strokeStyle='#fff';cg.lineWidth=2*s;
-  cg.beginPath();cg.moveTo(x,0);cg.lineTo(x,H);cg.stroke();cg.restore();
-  cg.save();cg.shadowColor='rgba(15,23,42,.35)';cg.shadowBlur=8*s;cg.shadowOffsetY=2*s;cg.fillStyle='#fff';
-  cg.beginPath();cg.arc(x,y,r,0,7);cg.fill();cg.restore();
-  cg.save();cg.strokeStyle='#0f766e';cg.lineWidth=2*s;cg.beginPath();cg.arc(x,y,r,0,7);cg.stroke();
-  cg.translate(x-9*s,y-9*s);cg.scale(.75*s,.75*s);cg.lineWidth=2.1;cg.lineCap='round';cg.lineJoin='round';cg.stroke(LINKP);cg.restore();
- }
-}
 function drawJt(it,W,H,s){
  const n=it.parts.length,cw=W/n,i=Math.min(S.jp,n-1);
+ cg.save();cg.strokeStyle='rgba(255,255,255,.95)';cg.lineWidth=1*s;cg.setLineDash([6*s,4*s]);cg.beginPath();
+ for(let k=1;k<n;k++){cg.moveTo(k*cw,0);cg.lineTo(k*cw,H)}
+ cg.stroke();cg.restore();
  cg.strokeStyle='#0f766e';cg.lineWidth=3*s;cg.strokeRect(i*cw+1.5*s,1.5*s,cw-3*s,H-3*s);
  cg.fillStyle='#fff';const z=11*s;
  [[i*cw,0],[(i+1)*cw,0],[i*cw,H],[(i+1)*cw,H]].forEach(p=>{cg.fillRect(clamp(p[0]-z/2,0,W-z),clamp(p[1]-z/2,0,H-z),z,z)});
@@ -699,7 +687,7 @@ async function makeJoint(){
    const c=render(it,Math.max(w,h)*2),k=Math.max(w/c.width,h/c.height),dh=c.height*k,cy=(h-dh)*.3+dh/2;
    return{c,k,s:1,cx:w/2,cy,cx0:w/2,cy0:cy,bg:it.bg};
   });
-  const it=newItem(T('যৌথ','joint'),mk(w,h));it.joint=sel.length;it.jn=1;it.pp=4;it.st=0;it.parts=parts;it.jw=w;it.jh=h;jtBuild(it);
+  const it=newItem(T('যৌথ','joint'),mk(w,h));it.joint=sel.length;it.jn=1;it.pp=0;it.st=0;it.parts=parts;it.jw=w;it.jh=h;jtBuild(it);
   S.items.forEach(x=>x.sel=false);S.items.push(it);S.cur=S.items.length-1;S.crop=null;S.quad=null;S.jp=0;
   syncPanel();setTab('jt');renderTray();updTop();schedSheet();if(S.view)renderPvList();
   PG.toast(T('যৌথ ছবি তৈরি হয়েছে — ছবি টেনে সরান, কোণা টেনে বড়-ছোট করুন','Joint photo created — drag to move, drag a corner to resize'));
@@ -717,7 +705,7 @@ async function loadFile(f){
 }
 function newItem(name,base){
  return{id:S.nid++,name,base,cut:null,man:null,tilt:0,rm:{mode:'none',tol:40,shrink:1,clean:20,ref:null},bg:'#ffffff',adj:{br:0,co:0,sa:0,sh:0},
-  pp:5,st:0,joint:0,sel:false,hide:false,parts:null,jw:0,jh:0,jdirty:false,hist:[],fut:[],ver:0,pvc:null,ph:null,th:null};
+  pp:0,st:0,joint:0,sel:false,hide:false,parts:null,jw:0,jh:0,jdirty:false,hist:[],fut:[],ver:0,pvc:null,ph:null,th:null};
 }
 async function addFiles(fs,quiet){
  fs=fs.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|bmp)$/i.test(f.name));
@@ -939,7 +927,7 @@ function syncSize(type){
   if(S[type].key==='custom'){c.we.value=+S[type].w.toFixed(1);c.he.value=+S[type].h.toFixed(1)}
  });
 }
-sizeCtl('pp',$('#size'),$('#cust'),$('#cw'),$('#chh'));
+if($('#size'))sizeCtl('pp',$('#size'),$('#cust'),$('#cw'),$('#chh'));
 sizeCtl('pp',$('#pvpp'),$('#pvppc'),$('#pvppw'),$('#pvpph'));
 sizeCtl('st',$('#pvst'),$('#pvstc'),$('#pvstw'),$('#pvsth'));
 syncSize('pp');syncSize('st');
