@@ -90,7 +90,7 @@ const css='.pgsh-chip{position:fixed;left:16px;bottom:16px;z-index:60;display:fl
 +'.pgsh-f{padding:10px 16px;border-top:1px solid #e2e8f0;color:#64748b;font-size:12.5px}';
 function ui(){if(chip||coarse||!get())return;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
- chip=document.createElement('button');chip.type='button';chip.className='pgsh-chip';chip.innerHTML='<i></i><span>'+T('ইনবক্স','Inbox')+'</span><b></b>';chip.onclick=openDlg;if(window.PGInboxPos)chip.style.cssText+=window.PGInboxPos;document.body.appendChild(chip);
+ chip=document.createElement('button');chip.type='button';chip.className='pgsh-chip';chip.innerHTML='<i></i><span>'+T('কাস্টমার ফোল্ডার','Customer folder')+'</span><b></b>';chip.onclick=openDlg;if(window.PGInboxPos)chip.style.cssText+=window.PGInboxPos;document.body.appendChild(chip);
  dlg=document.createElement('dialog');dlg.className='pgsh';dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]});document.body.appendChild(dlg);
  chipUpd();refresh()}
 function stText(){const s=state();if(!s.enabled)return T('বন্ধ','Off');
@@ -102,7 +102,7 @@ async function refresh(){cache=await all();chipUpd();if(dlg&&dlg.open)render()}
 const so=x=>x==='f'?0:x==='b'?1:2;
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?T('এইমাত্র','just now'):m<60?bnum(m)+T(' মিনিট আগে',' min ago'):bnum(Math.round(m/60))+T(' ঘণ্টা আগে',' h ago')};
 function head(){const e=dlg.querySelector('.pgsh-h span');if(e)e.textContent=((get()||{}).name?(get().name+' · '):'')+stText()}
-function openDlg(){tab=window.PGInboxTab||tab;sel=new Set();dlg.innerHTML='<div class="pgsh-in"><div class="pgsh-h"><b>'+T('ফোন থেকে আসা ছবি','Photos from phones')+'</b><span></span><button type="button" class="pgsh-b" data-a="x">✕</button></div>'
+function openDlg(){tab=window.PGInboxTab||tab;sel=new Set();dlg.innerHTML='<div class="pgsh-in"><div class="pgsh-h"><b>'+T('কাস্টমার ফোল্ডার','Customer folder')+'</b><span></span><button type="button" class="pgsh-b" data-a="x">✕</button></div>'
  +'<div class="pgsh-tabs"></div><div class="pgsh-bar"></div><div class="pgsh-g" data-empty="'+T('এই ফোল্ডারে এখন কোনো ছবি নেই','No photos in this folder yet')+'"></div>'
  +'<div class="pgsh-f">'+T('ছবি শুধু এই কম্পিউটারের ব্রাউজারে থাকে, সার্ভারে যায় না। ২৪ ঘণ্টা পর নিজে মুছে যায়। কাজ শেষে নিজেও মুছে দিন।','Photos stay only in this computer\'s browser, never on a server. They are deleted automatically after 24 hours. Delete them yourself when the job is done.')+'</div></div>';
  dlg.onclick=onClick;dlg.showModal();head();render()}
@@ -142,6 +142,7 @@ window.PGShop={
  restore(code,name){const c=cleanCode(code);if(!/^[A-Z2-9]{8}$/.test(c))return null;const s={code:c,name:String(name!=null?name:(get()||{}).name||'').trim().slice(0,60)};put(s);cfgChanged();return s},
  disable(){put(null);stopPeer();isHost=false;bc&&bc.postMessage({t:'cfg'});if(chip){chip.remove();chip=null}emit()},
  state,on:f=>{subs.push(f);f(state())},refresh,openInbox:()=>{ui();if(dlg)openDlg()},coarse};
+window.PGOpenInbox=()=>{if(get()&&!coarse){ui();if(dlg)openDlg()}else location.href=(LANG==='en'?'/en/':'/')+'my-qr'};
 if(bc)bc.onmessage=e=>{const m=e.data||{};
  if(m.t==='inbox')refresh();
  else if(m.t==='st'){remote={online:!!m.online,phones:m.phones|0,t:Date.now(),has:true};emit();chipUpd()}

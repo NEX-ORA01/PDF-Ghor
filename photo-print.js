@@ -315,7 +315,7 @@ async function phStart(){
  catch(e){ph.err=true;ph.code='';ph.st=T('সংযোগ করা যায়নি, ইন্টারনেট দেখুন','Could not connect, check your internet')}
  phUI()}
 function phStop(){if(ph.rp)ph.rp.destroy();Object.assign(ph,{rp:null,code:'',conns:[],st:'',err:false,n:0});phUI()}
-$('#goPh').onclick=()=>{$('#phd').showModal();if(!ph.rp)phStart();else phUI()};
+$('#goPh').onclick=()=>{window.PGOpenInbox?PGOpenInbox():(location.href='/my-qr')};
 $('#phx').onclick=()=>$('#phd').close();
 $('#phd').addEventListener('click',async e=>{
  if(e.target===$('#phd')){$('#phd').close();return}

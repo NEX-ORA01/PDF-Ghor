@@ -6,7 +6,7 @@
 'use strict';
 const $=PG.$,$$=PG.$$,T=PG.t;
 /* ---------- চিহ্ন (NID প্রিন্ট পেজের মতো সাধারণ অক্ষর-চিহ্ন) ---------- */
-const ICO={undo:'↶',redo:'↷',rotl:'⟲',rotr:'⟳',add:'+',phone:'📱',down:'⬇',print:'🖨',home:'←',back:'←',wand:'✦',check:'✓',resetframe:'↺',reset:'↺',
+const ICO={undo:'↶',redo:'↷',rotl:'⟲',rotr:'⟳',add:'+',phone:'📱',folder:'📁',down:'⬇',print:'🖨',home:'←',back:'←',wand:'✦',check:'✓',resetframe:'↺',reset:'↺',
  eye:'👁',eyeoff:'⦸',trash:'🗑',grip:'⋮⋮',close:'✕',link:'🔗',chl:'‹',chr:'›',pdf:'⬇',image:'⬇',minus:'−',plus:'+',warn:'⚠',joint:'⧉'};
 const ico=n=>'<span class="ic" aria-hidden="true">'+(ICO[n]||'')+'</span>';
 const hydrate=root=>(root||document).querySelectorAll('i.ic[data-i]').forEach(e=>{if(e.dataset.d)return;e.dataset.d='1';e.textContent=ICO[e.dataset.i]||''});
@@ -763,7 +763,7 @@ async function phStart(){
 }
 function phStop(){if(ph.rp)ph.rp.destroy();Object.assign(ph,{rp:null,code:'',conns:[],st:'',err:false,n:0});phUI()}
 const openPh=()=>{$('#phd').showModal();if(!ph.rp)phStart();else phUI()};
-$('#goPh').onclick=openPh;$('#goPh0').onclick=openPh;
+const openFolder=()=>{window.PGOpenInbox?PGOpenInbox():(location.href='/my-qr')};$('#goPh').onclick=openFolder;$('#goPh0').onclick=openFolder;
 $('#phx').onclick=()=>$('#phd').close();
 $('#phd').addEventListener('click',async e=>{
  if(e.target===$('#phd')){$('#phd').close();return}
@@ -778,7 +778,7 @@ $('#add').onclick=()=>$('#inp').click();
 const stage=$('.ps-stage');
 function setEmpty(on){stage.classList.toggle('empty',on);$('#work').classList.toggle('ps-none',on)}
 $('#emptyadd').onclick=()=>$('#inp').click();
-$('#emptyph').onclick=()=>openPh();
+$('#emptyph').onclick=()=>openFolder();
 stage.addEventListener('dragover',e=>{if(!S.items.length){e.preventDefault();stage.classList.add('dz')}});
 stage.addEventListener('dragleave',()=>stage.classList.remove('dz'));
 stage.addEventListener('drop',e=>{if(S.items.length)return;e.preventDefault();stage.classList.remove('dz');addFiles([...(e.dataTransfer.files||[])])});
