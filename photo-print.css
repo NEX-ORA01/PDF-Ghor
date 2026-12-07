@@ -52,3 +52,32 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 @media(pointer:coarse) and (max-width:900px){#goPh{display:none}}
 .pp-lock{display:flex}
 .dh #casp{width:auto;min-width:120px}
+
+/* ===== অ্যাপ-স্টাইল লেআউট (NID প্রিন্টের মতো পূর্ণ স্ক্রিন) ===== */
+body.pa{background:#f5f6f8}
+.pa-app{height:100vh;height:100dvh;min-height:560px;display:flex;flex-direction:column;background:#f5f6f8}
+.pa-h{display:flex;align-items:center;gap:10px;padding:0 20px;height:60px;background:#fff;border-bottom:1px solid var(--bd);flex:none}
+.pa-h .sp{flex:1}
+.pa-logo{display:flex;align-items:center;gap:10px;font:700 18px 'Inter','Hind Siliguri',sans-serif;text-decoration:none;color:var(--ink);flex:none}.pa-logo svg{width:30px;height:30px}
+.pa-t{margin:0 0 0 4px;padding-left:12px;border-left:1px solid var(--bd);font:600 14.5px/1.3 'Noto Sans Bengali','Hind Siliguri',sans-serif;color:var(--mut);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa-h .btn{height:36px;padding:0 14px;white-space:nowrap;flex:none}
+.pa-h .seg{display:flex;background:#f1f5f9;border-radius:8px;padding:2px;flex:none}.pa-h .seg button{border:0;background:transparent;padding:5px 10px;border-radius:6px;cursor:pointer;color:var(--mut);font:600 13px inherit}.pa-h .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.pa-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;padding:8px 20px;background:#fff;border-bottom:1px solid var(--bd);flex:none}
+.pa-bar .pp-top{margin:0;gap:12px}.pa-bar .pp-top select,.pa-bar .pp-top input[type=number]{height:34px}.pa-bar .pp-top input[type=number]{width:76px;min-width:76px}.pa-bar .pp-top .ck{height:34px}
+.pa-bar .pp-top label{font-size:12px}
+.pa-act{display:flex;gap:8px;align-items:center}.pa-act .btn{height:34px}
+.pa-bar .pp-zoom{margin-left:auto;height:34px}
+body.pa .pp-main{flex:1;min-height:0;display:flex;gap:0;margin:0;align-items:stretch}
+body.pa #stage{flex:1;min-width:0;display:flex;flex-direction:column;border:0;border-radius:0;background:#e8ebf0;padding:10px 14px}
+body.pa #tabs{flex:none}
+body.pa #pgw{flex:1;min-height:0;max-height:none;overflow:auto}
+body.pa #panel{width:310px;flex:none;overflow:auto;border:0;border-left:1px solid var(--bd);border-radius:0;position:static;background:#fff}
+@media(max-width:900px){
+ .pa-app{height:auto;min-height:0}
+ .pa-h{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 12px;gap:8px;position:sticky;top:0;z-index:20}
+ .pa-t{display:none}.pa-h .btn{height:42px}
+ .pa-bar{padding:8px 12px}.pa-bar .pp-zoom{margin-left:0}
+ body.pa .pp-main{display:block}
+ body.pa #stage{padding:10px 8px}body.pa #pgw{max-height:none;overflow:auto}
+ body.pa #panel{width:auto;border-left:0;border-top:1px solid var(--bd)}
+}

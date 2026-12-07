@@ -48,7 +48,7 @@ async function addFiles(fs){
 /* ---------- রেন্ডার ---------- */
 function render(){
  const W=PW(),H=PH(),box=$('#pgw'),availW=Math.max(240,box.clientWidth-8);
- scale=Math.min(availW/W,Math.max(innerHeight*.8/H,1.1))*S.zoom;
+ scale=(innerWidth>900?Math.min(availW/W,Math.max(box.clientHeight-10,240)/H):Math.min(availW/W,Math.max(innerHeight*.8/H,1.1)))*S.zoom;
  $('#zl').textContent=Math.round(S.zoom*100)+'%';
  const pg=$('#pg');pg.style.width=W*scale+'px';pg.style.height=H*scale+'px';pg.innerHTML='';
  if(S.guide&&S.mar>0){const g=el('mg');g.style.inset=S.mar*scale+'px';pg.appendChild(g)}
