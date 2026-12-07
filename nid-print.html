@@ -1354,6 +1354,8 @@ $('#phd').addEventListener('click',async e=>{const a=e.target.closest('[data-ph]
  if(k==='copy'){try{await navigator.clipboard.writeText(phLink());toast(T('লিংক কপি হয়েছে','Link copied'))}catch(x){prompt('Link',phLink())}return}
  if(k==='stop')phStop()});
 applyLang();
-{const m=location.hash.match(/ph=([A-Za-z0-9]{6})/);if(m)location.replace('/send#ph='+m[1])}
+{const m=location.hash.match(/ph=([A-Za-z0-9]{6,8})/);if(m)location.replace('/send#ph='+m[1])}
+/* দোকানের ইনবক্স থেকে NID নেওয়া — অটো ক্রপ আগের মতোই mkCard/phAdd করে */
+window.PGInboxTab='nid';window.PGInboxPos='left:306px;bottom:16px;';window.PGInboxUse=async items=>{for(const it of items)await phAdd(it.file,it.sid,it.side)};
 })();
-</script></body></html>
+</script><script src="/shop-inbox.js"></script></body></html>

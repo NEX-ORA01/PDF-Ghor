@@ -53,6 +53,8 @@ h3{margin:24px 2px 10px;font-size:15px;font-weight:700;color:var(--ink)}
 .ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--c);flex:none}.ic svg{width:17px;height:17px}
 .foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:18px}
 .hidden{display:none!important}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}.btn.k.on{background:var(--g);border-color:var(--g);color:#fff}
+#up.nokind .hint,#up.nokind .next,#up.nokind .two,#up.nokind #pw,#up.nokind .row{display:none}
 </style></head><body>
 <div class="top">
  <div class="bar"><span class="logo"><svg viewBox="0 0 64 64"><path d="M6 31 32 7l26 24v27H6z" fill="#0f766e"/><path d="M24 24H42V29H30V34H39V39H30V49H24Z" fill="#fff"/></svg>PDF ঘর</span>
@@ -61,6 +63,7 @@ h3{margin:24px 2px 10px;font-size:15px;font-weight:700;color:var(--ink)}
 <div class="hero">
  <h1 data-t="NID-এর ছবি পাঠান|Send your NID photos"></h1>
  <p data-t="একসাথে যতগুলো খুশি ছবি বাছুন, দোকানের কম্পিউটারে চলে যাবে|Pick as many photos as you like, they go to the shop computer"></p>
+ <p id="shopn" class="hidden" style="font-weight:700;color:var(--g);margin:6px 0 0"></p>
 </div>
 <div class="wrap">
  <!-- connection box -->
@@ -72,6 +75,7 @@ h3{margin:24px 2px 10px;font-size:15px;font-weight:700;color:var(--ink)}
 
  <!-- photo box: appears only after connecting -->
  <div class="card hidden" id="up">
+  <div id="kindbox" class="hidden"><p class="hd2" data-t="কী পাঠাবেন?|What are you sending?"></p><div class="three"><button type="button" class="btn k" data-k="nid" data-t="NID|NID"></button><button type="button" class="btn k" data-k="photo" data-t="ছবি|Photo"></button><button type="button" class="btn k" data-k="a4" data-t="A4 কাগজ|A4 paper"></button></div></div>
   <p class="hd2" data-t="ছবি পাঠান|Send photos"></p>
   <p class="hint" data-t="ছবি জোড়ায় জোড়ায় যাবে: ১ম ছবি NID-এর সামনে, ২য় পেছনে; ৩য়-৪র্থ পরের NID, এভাবে।|Photos go in pairs: 1st is the front, 2nd the back of one NID; 3rd and 4th the next NID, and so on."></p>
   <div class="next" id="next"></div>
@@ -111,24 +115,25 @@ const q=new URLSearchParams(location.search);let lang=q.get('l')||(()=>{try{retu
 const T=(b,e)=>lang==='bn'?b:e,bn=n=>lang==='bn'?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
 const rid=()=>Math.random().toString(36).slice(2,10);
 let mode=/[#&]m=ps\b/.test(location.hash)?'ps':'nid';
-let peer=null,conn=null,code='',jid=0,cur=['idle',''],everOk=false;
+let peer=null,conn=null,code='',jid=0,cur=['idle',''],everOk=false,shop=false,kind=null,shopName='';
 let n=0,base=rid(),items=[],queue=[],running=false;
 
 /* ---------- connection ---------- */
 function status(k,msg){cur=[k,msg];$('#st').className='st '+k;
  $('#stx').textContent=msg||(k==='ok'?T('কম্পিউটারের সাথে যুক্ত','Connected to computer'):k==='er'?T('যুক্ত হওয়া যায়নি','Could not connect'):k==='wait'?T('যুক্ত হচ্ছে…','Connecting…'):T('কম্পিউটারের কোড লিখুন','Enter the computer\'s code'));
- $('#sub').textContent=k==='ok'?T('এখন ছবি পাঠাতে পারেন। কম্পিউটারে নতুন কোড এলে ওপরের ঘরে বসিয়ে আবার যুক্ত হন।','You can send photos now. If the computer shows a new code, type it above and connect again.'):k==='er'?T('কোড ঠিক আছে কিনা এবং কম্পিউটারে QR উইন্ডো খোলা আছে কিনা দেখুন','Check the code and that the QR window is open on the computer'):k==='idle'?T('কম্পিউটারের QR স্ক্যান করলে নিজে নিজেই যুক্ত হবে, নয়তো ৬ অক্ষরের কোড লিখুন','Scanning the QR connects automatically, or type the 6-character code'):'';
+ $('#sub').textContent=k==='ok'?(shop?T('ছবির ধরন বেছে নিয়ে ছবি পাঠান।','Pick the type, then send your photos.'):null)||T('এখন ছবি পাঠাতে পারেন। কম্পিউটারে নতুন কোড এলে ওপরের ঘরে বসিয়ে আবার যুক্ত হন।','You can send photos now. If the computer shows a new code, type it above and connect again.'):k==='er'?(shop?T('দোকানের কম্পিউটার এখন অনলাইনে নেই। দোকানদারকে কম্পিউটারে pdfghor.xyz খোলা রাখতে বলুন, তারপর আবার যুক্ত হন।','The shop computer is not online right now. Ask the shop to keep pdfghor.xyz open on the computer, then connect again.'):T('কোড ঠিক আছে কিনা এবং কম্পিউটারে QR উইন্ডো খোলা আছে কিনা দেখুন','Check the code and that the QR window is open on the computer')):k==='idle'?T('কম্পিউটারের QR স্ক্যান করলে নিজে নিজেই যুক্ত হবে, নয়তো ৬ অক্ষরের কোড লিখুন','Scanning the QR connects automatically, or type the 6-character code'):'';
  if(k==='ok'){if(!everOk){everOk=true;$('#up').classList.add('reveal')}}
  $('#up').classList.toggle('hidden',!everOk);$('#up').classList.toggle('lock',everOk&&k!=='ok');$('#cc').classList.toggle('min',k==='ok');$('#join').textContent=k==='ok'?T('আবার যুক্ত','Reconnect'):T('যুক্ত হন','Connect')}
 const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 async function join(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');$('#code').value=c;
- if(c.length!==6){status('er',T('৬ অক্ষরের কোড লিখুন','Enter the 6-character code'));return}
+ if(c.length!==6&&c.length!==8){status('er',T('৬ বা ৮ অক্ষরের কোড লিখুন','Enter the 6 or 8-character code'));return}
+ shop=c.length===8;
  const my=++jid;code=c;status('wait');
  try{if(!window.Peer)await load('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
   if(peer){try{peer.destroy()}catch(e){}}conn=null;const p=peer=new Peer();
   await new Promise((ok,no)=>{p.on('open',ok);p.on('error',no);setTimeout(()=>no(new Error('t')),12000)});
   if(my!==jid)return;
-  const cn=p.connect(PFX+c,{reliable:true});cn.on('data',d=>{if(d&&d.hello)setMode(d.hello)});
+  const cn=p.connect((shop?'pdfghor-shop-':PFX)+c,{reliable:true});cn.on('data',onHello);
   await new Promise((ok,no)=>{cn.on('open',ok);cn.on('error',no);p.on('error',no);setTimeout(()=>no(new Error('t')),12000)});
   if(my!==jid){try{cn.close()}catch(e){}return}
   conn=cn;cn.on('close',()=>{if(my===jid&&conn===cn)status('er',T('সংযোগ বিচ্ছিন্ন হয়েছে, আবার যুক্ত হন','Disconnected, connect again'))});
@@ -140,19 +145,19 @@ async function join(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');$(
 async function shrink(f,name){try{const bm=await createImageBitmap(f),k=Math.min(1,2600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return{name,type:'image/jpeg',buf:await b.arrayBuffer()}}
  catch(e){return{name:f.name,type:f.type||'image/jpeg',buf:await f.arrayBuffer()}}}
-const label=it=>mode==='ps'?T('ছবি ','Photo ')+bn(it.idx):'NID '+bn(it.pair)+' · '+(it.side==='f'?T('সামনে','Front'):T('পেছনে','Back'));
+const label=it=>(it.m||mode)==='ps'?T('ছবি ','Photo ')+bn(it.idx):'NID '+bn(it.pair)+' · '+(it.side==='f'?T('সামনে','Front'):T('পেছনে','Back'));
 function nextText(){if(mode==='ps')return '';const p=Math.floor(n/2)+1,fr=n%2===0;return lang==='bn'?'পরের ছবি: NID '+bn(p)+' এর '+(fr?'সামনের':'পেছনের')+' ছবি':'Next photo: NID '+p+' '+(fr?'front':'back')}
 function setBtns(){const bad=items.filter(i=>i.st==='bad').length;$('#again').classList.toggle('hidden',!bad||running);$('#skip').classList.toggle('hidden',mode==='ps'||n%2===0);$('#clear').classList.toggle('hidden',!items.length||running);$('#next').textContent=nextText();$('#next').classList.toggle('hidden',mode==='ps');
  const done=items.filter(i=>i.st==='ok').length,tot=items.length;$('#pw').classList.toggle('hidden',!tot);$('#pb').style.width=(tot?done/tot*100:0)+'%';
  $('#ptx').textContent=running?T('পাঠানো হচ্ছে… ','Sending… ')+bn(done)+'/'+bn(tot):T('পাঠানো হয়েছে: ','Sent: ')+bn(done)+'/'+bn(tot)+(bad?T(' · ব্যর্থ ',' · failed ')+bn(bad):'')}
 function paint(it){it.el.className='th '+(it.st==='wait'?'':it.st);it.el.querySelector('b').textContent=it.st==='ok'?'✓':it.st==='bad'?'!':'…'}
 function add(files){files=[...files].filter(f=>/^image\//.test(f.type)||!f.type);if(!files.length)return;
- for(const f of files){const it={f,idx:n+1,pair:Math.floor(n/2)+1,side:n%2?'b':'f',sid:base+'-'+Math.floor(n/2),st:'wait'};n++;
+ for(const f of files){const it={f,idx:n+1,pair:Math.floor(n/2)+1,side:n%2?'b':'f',sid:base+'-'+Math.floor(n/2),st:'wait',m:mode,k:kind};n++;
   const d=document.createElement('div');d.innerHTML='<img alt=""><span></span><b></b>';d.querySelector('img').src=URL.createObjectURL(f);d.querySelector('span').textContent=label(it);it.el=d;$('#grid').appendChild(d);items.push(it);queue.push(it);paint(it)}
  run()}
 async function run(){if(running)return;running=true;setBtns();
  while(queue.length){const it=queue.shift();
-  try{if(!conn||!conn.open)throw 0;const d=await shrink(it.f,mode==='ps'?'photo-'+it.idx+'.jpg':'nid-'+it.pair+it.side+'.jpg');if(mode!=='ps'){d.sid=it.sid;d.side=it.side}conn.send(d);
+  try{if(!conn||!conn.open)throw 0;const d=await shrink(it.f,it.m==='ps'?(it.k==='a4'?'a4-':'photo-')+it.idx+'.jpg':'nid-'+it.pair+it.side+'.jpg');if(it.m!=='ps'){d.sid=it.sid;d.side=it.side}if(shop)d.kind=it.k||kind;conn.send(d);
    while(conn.dataChannel&&conn.dataChannel.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,100));it.st='ok'}
   catch(e){it.st='bad';if(!conn||!conn.open)status('er',T('সংযোগ নেই, আবার যুক্ত হয়ে ব্যর্থ ছবি পাঠান','Not connected, reconnect and resend failed photos'))}
   paint(it);setBtns()}
@@ -161,17 +166,23 @@ async function run(){if(running)return;running=true;setBtns();
 /* ---------- language, tools ---------- */
 const PS_T={h1:'ফটো স্টুডিওতে ছবি পাঠান|Send photos to Photo Studio',p:'একসাথে যতগুলো খুশি ছবি বাছুন, কম্পিউটারের ফটো স্টুডিওতে চলে যাবে|Pick as many photos as you like, they go to Photo Studio on the computer',hint:'ক্যামেরা দিয়ে ছবি তুলুন বা গ্যালারি থেকে বাছুন। ছবি এক এক করে কম্পিউটারে পৌঁছাবে।|Take a photo with the camera or pick from the gallery. Photos reach the computer one by one.'};
 const NID_T={};
+function onHello(d){if(!d||!d.hello)return;if(d.hello==='shop'){shop=true;shopName=String(d.name||'').slice(0,60);applyLang();return}setMode(d.hello)}
+function setKind(k){if(!['nid','photo','a4'].includes(k))return;if(k!==kind){kind=k;n=0;base=rid();mode=k==='nid'?'nid':'ps'}applyLang()}
+function applyShop(){$('#kindbox').classList.toggle('hidden',!shop);$('#up').classList.toggle('nokind',shop&&!kind);$$('#kindbox .k').forEach(b=>b.classList.toggle('on',b.dataset.k===kind));
+ const e=$('#shopn');e.classList.toggle('hidden',!(shop&&shopName));e.textContent=T('দোকান: ','Shop: ')+shopName}
 function setMode(m){m=m==='ps'?'ps':'nid';if(m===mode)return;mode=m;applyLang()}
 function modeTexts(){const els={h1:$('.hero h1'),p:$('.hero p'),hint:$('.hint')};
  for(const k in els){const e=els[k];if(!e)continue;if(!(k in NID_T))NID_T[k]=e.dataset.t;e.dataset.t=mode==='ps'?PS_T[k]:NID_T[k]}
+ if(shop){const h=$('.hero h1'),p=$('.hero p');if(h)h.dataset.t='ছবি পাঠান|Send your photos';if(p)p.dataset.t='একসাথে যতগুলো খুশি ছবি বাছুন, দোকানের কম্পিউটারে চলে যাবে|Pick as many photos as you like, they go to the shop computer'}
  document.title=mode==='ps'?T('ফোন থেকে ফটো পাঠান | PDF ঘর','Send photos from phone | PDF Ghor'):T('ফোন থেকে NID পাঠান | PDF ঘর','Send NID from phone | PDF Ghor')}
-function applyLang(){modeTexts();document.documentElement.lang=lang;$$('[data-t]').forEach(e=>{const[b,n2]=e.dataset.t.split('|');e.textContent=lang==='bn'?b:n2});
+function applyLang(){modeTexts();applyShop();document.documentElement.lang=lang;$$('[data-t]').forEach(e=>{const[b,n2]=e.dataset.t.split('|');e.textContent=lang==='bn'?b:n2});
  $$('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
  $('#tools').innerHTML=TOOLS.map(t=>'<a class="tl" href="'+t.href+'"><span class="ic" style="--c:'+t.c+';--bg:'+t.bg+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t.p+'</svg></span>'+(lang==='bn'?t.bn:t.en)+'</a>').join('');
  items.forEach(it=>it.el.querySelector('span').textContent=label(it));status(cur[0],cur[1]);setBtns()}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.l){lang=t.dataset.l;try{localStorage.setItem('pg-lang',lang)}catch(x){}applyLang();return}
+ if(t.dataset.k){setKind(t.dataset.k);return}
  if(t.id==='join')join($('#code').value);
  if(t.id==='chg'){$('#cc').classList.remove('min');$('#code').focus()}
  if(t.id==='bCam')$('#fc').click();if(t.id==='bGal')$('#fg').click();
@@ -182,7 +193,7 @@ $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')join($('#code').val
 $('#fc').onchange=$('#fg').onchange=e=>{const fs=[...e.target.files];e.target.value='';add(fs)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&(!conn||!conn.open)&&cur[0]==='ok')join(code)});
 applyLang();
-const m=location.hash.match(/ph=([A-Za-z0-9]{6})/);
+const m=location.hash.match(/ph=([A-Za-z0-9]{6,8})/);
 if(m)join(m[1]);else{let last='';try{last=localStorage.getItem('pg-code')||''}catch(e){}$('#code').value=last;status('idle')}
 })();
 </script></body></html>

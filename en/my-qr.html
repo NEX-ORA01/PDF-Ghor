@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My QR — দোকানের QR কার্ড | PDF ঘর</title><meta name="robots" content="noindex"><meta name="description" content="দোকানের জন্য একটাই স্থায়ী QR বানান, প্রিন্ট করে টাঙান। কাস্টমার ফোন থেকে NID ও ছবি পাঠালে আপনার কম্পিউটারে পৌঁছে যাবে।"><meta name="theme-color" content="#0f766e"><link rel="canonical" href="https://pdfghor.xyz/en/my-qr"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/site.css"><script src="/config.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script><style>
+.mq{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:860px){.mq{grid-template-columns:1fr}}
+.mq h2{margin:0 0 6px;font-size:18px}.mq p{margin:0 0 12px;color:var(--mut)}
+.mq label{display:block;font-weight:600;margin:0 0 6px}
+.mq input[type=text]{width:100%;height:46px;border:1.5px solid var(--bd);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.mq input[type=text]:focus{outline:0;border-color:var(--g,#0f766e);box-shadow:0 0 0 3px #e6f4f2}
+.mq .code{font:700 30px/1.2 Inter,monospace;letter-spacing:.22em;color:#0f766e;margin:4px 0 10px}
+.mq .rw{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.mq .big{height:46px;padding:0 20px;font-size:15px}
+.mq .pri{background:#0f766e;border-color:#0f766e;color:#fff}.mq .btn:disabled{opacity:.45;pointer-events:none}
+.mq .st{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#f1f5f9;margin:0 0 14px;font-weight:500}
+.mq .st i{width:10px;height:10px;border-radius:50%;background:#94a3b8;margin-top:7px;flex:none}.mq .st.on{background:#dcfce7}.mq .st.on i{background:#16a34a}.mq .st.wait{background:#fef3c7}.mq .st.wait i{background:#f59e0b}
+.mq .warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px}
+.mq canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;background:#fff;display:block}
+.mq .sm2{font-size:13px;color:var(--mut);margin-top:8px}
+.mq .lk{background:none;border:0;color:#0f766e;font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
+</style></head><body><div id="app-header"></div><main class="wrap">
+<div class="crumb"><a class="btn sm" href="/en/" data-t="← হোম|← Home">← Home</a></div>
+<section class="intro"><h1 data-t="My QR — দোকানের QR কার্ড|My QR — your shop's QR card">My QR — দোকানের QR কার্ড</h1><p class="lead" data-t="একবার বানান, প্রিন্ট করে দোকানে টাঙান। কাস্টমার ফোন দিয়ে স্ক্যান করে NID, ছবি বা A4 কাগজ পাঠালে আপনার কম্পিউটারের ইনবক্সে চলে আসবে। লগইন বা অ্যাকাউন্ট লাগে না।|Create it once, print it and hang it in your shop. Customers scan it with a phone and send their NID, photos or A4 papers straight to your computer's inbox. No login or account needed.">একবার বানান, প্রিন্ট করে দোকানে টাঙান। কাস্টমার ফোন দিয়ে স্ক্যান করে NID, ছবি বা A4 কাগজ পাঠালে আপনার কম্পিউটারের ইনবক্সে চলে আসবে। লগইন বা অ্যাকাউন্ট লাগে না।</p></section>
+
+<div class="card hidden" id="phoneNote"><h2 data-t="এই পেজ কম্পিউটারের জন্য|This page is for the computer">এই পেজ কম্পিউটারের জন্য</h2><p data-t="দোকানের QR কম্পিউটারে বানাতে হয়, কারণ ছবি কম্পিউটারেই জমা হবে। কম্পিউটারে pdfghor.xyz/my-qr খুলুন।|The shop QR must be created on the computer, because photos are collected there. Open pdfghor.xyz/my-qr on the computer.">দোকানের QR কম্পিউটারে বানাতে হয়, কারণ ছবি কম্পিউটারেই জমা হবে। কম্পিউটারে pdfghor.xyz/my-qr খুলুন।</p></div>
+
+<div class="mq" id="main">
+ <div>
+  <!-- ধাপ ১: চালু করা -->
+  <div class="card" id="off">
+   <h2 data-t="১. আপনার দোকানের QR চালু করুন|1. Turn on your shop QR">১. আপনার দোকানের QR চালু করুন</h2>
+   <p data-t="চালু করলে এই ব্রাউজারে দোকানের জন্য একটা স্থায়ী কোড তৈরি হবে। সেই কোডের QR-ই সবসময় কাজ করবে।|This creates one permanent code for your shop in this browser. The QR for that code will keep working.">চালু করলে এই ব্রাউজারে দোকানের জন্য একটা স্থায়ী কোড তৈরি হবে। সেই কোডের QR-ই সবসময় কাজ করবে।</p>
+   <div class="rw"><button class="btn pri big" id="mk" data-t="QR চালু করুন|Turn on QR">QR চালু করুন</button></div>
+  </div>
+
+  <!-- ধাপ ২: নাম + ডাউনলোড -->
+  <div class="card hidden" id="on">
+   <div class="st" id="st"><i></i><span id="stx"></span></div>
+   <h2 data-t="২. দোকানের নাম লিখে QR কার্ড নামান|2. Enter your shop name and download the card">২. দোকানের নাম লিখে QR কার্ড নামান</h2>
+   <label for="sn" data-t="দোকানের নাম|Shop name">দোকানের নাম</label>
+   <input type="text" id="sn" maxlength="60" autocomplete="off" data-ph="যেমন: রহমান কম্পিউটার|e.g. Rahman Computer">
+   <div class="code" id="codeBox"></div>
+   <div class="sm2" data-t="কার্ডে এই কোডটাও ছাপা থাকবে। কোড আর QR একই জিনিস, QR স্ক্যান না হলে কাস্টমার কোড লিখেও পাঠাতে পারবে।|The code is printed on the card too. If the QR does not scan, customers can type the code instead.">কার্ডে এই কোডটাও ছাপা থাকবে। কোড আর QR একই জিনিস, QR স্ক্যান না হলে কাস্টমার কোড লিখেও পাঠাতে পারবে।</div>
+   <div class="rw"><button class="btn pri big" id="dl" data-t="A5 PDF ডাউনলোড|Download A5 PDF">A5 PDF ডাউনলোড</button><button class="btn big" id="ib" data-t="ইনবক্স খুলুন|Open inbox">ইনবক্স খুলুন</button></div>
+   <div class="warn" data-t="ছবি পাঠাতে হলে দোকানের কম্পিউটারে pdfghor.xyz-এর যেকোনো একটা ট্যাব খোলা থাকতে হবে। ট্যাব বন্ধ থাকলে কাস্টমারের ফোনে “দোকান অনলাইনে নেই” দেখাবে।|To receive photos, any one tab of pdfghor.xyz must stay open on the shop computer. If it is closed, the customer's phone will say the shop is offline.">ছবি পাঠাতে হলে দোকানের কম্পিউটারে pdfghor.xyz-এর যেকোনো একটা ট্যাব খোলা থাকতে হবে। ট্যাব বন্ধ থাকলে কাস্টমারের ফোনে “দোকান অনলাইনে নেই” দেখাবে।</div>
+  </div>
+
+  <!-- কোড ফিরিয়ে আনা -->
+  <div class="card" id="rs" style="margin-top:16px">
+   <h2 data-t="আগের কোড ফিরিয়ে আনুন|Restore an earlier code">আগের কোড ফিরিয়ে আনুন</h2>
+   <p data-t="নতুন কম্পিউটার বা ব্রাউজার ব্যবহার করলে, বা ব্রাউজারের ডেটা মুছে গেলে, ছাপানো কার্ডের ৮ অক্ষরের কোড এখানে দিন। তাহলে ছাপানো QR আবার কাজ করবে।|If you use a new computer or browser, or the browser data was cleared, type the 8-character code from your printed card. Your printed QR will work again.">নতুন কম্পিউটার বা ব্রাউজার ব্যবহার করলে, বা ব্রাউজারের ডেটা মুছে গেলে, ছাপানো কার্ডের ৮ অক্ষরের কোড এখানে দিন। তাহলে ছাপানো QR আবার কাজ করবে।</p>
+   <div class="rw" style="margin-top:0"><input type="text" id="rc" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:220px;text-transform:uppercase;letter-spacing:.2em;font-weight:700" placeholder="••••••••"><button class="btn big" id="rb" data-t="কোড বসান|Restore">কোড বসান</button></div>
+   <div class="sm2" id="rm"></div>
+   <div class="sm2" id="adv" style="margin-top:14px"></div>
+  </div>
+ </div>
+
+ <div class="card" id="pvc">
+  <h2 data-t="কার্ডের প্রিভিউ (A5)|Card preview (A5)">কার্ডের প্রিভিউ (A5)</h2>
+  <canvas id="pv" width="1748" height="2480"></canvas>
+  <div class="sm2" data-t="A5 কাগজে প্রিন্ট করুন। ছাপানোর আগে নিজের ফোন দিয়ে একবার স্ক্যান করে দেখে নিন।|Print on A5 paper. Scan it once with your own phone before you print many copies.">A5 কাগজে প্রিন্ট করুন। ছাপানোর আগে নিজের ফোন দিয়ে একবার স্ক্যান করে দেখে নিন।</div>
+ </div>
+</div>
+</main><div id="app-footer"></div>
+<script src="/site.js"></script><script src="/qr.js"></script><script src="/shop-inbox.js"></script>
+<script>
+(()=>{'use strict';
+const {$,t:T}=PG;PG.stay=()=>true;
+const coarse=matchMedia('(pointer:coarse)').matches&&innerWidth<900;
+if(coarse){$('#main').classList.add('hidden');$('#phoneNote').classList.remove('hidden')}
+const bnum=n=>T(String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),String(n));
+/* ---- পোস্টারের টুল-তালিকা (আইকন ও রঙ মূল সাইটের মতোই) ---- */
+const TOOLS=[
+ ['PDF এডিটর','#0f766e','#e6f4f2','<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'],
+ ['NID প্রিন্ট','#2563eb','#dbeafe','<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 2-2.2 3-2.2s2.4.6 3 2.2M14 10h4M14 14h4"/>'],
+ ['পাসপোর্ট ছবি','#be185d','#fce7f3','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
+ ['ফটো স্টুডিও','#9333ea','#f3e8ff','<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
+ ['ছবি কমপ্রেস','#16a34a','#dcfce7','<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>'],
+ ['JPG → PDF','#d97706','#fef3c7','<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/>'],
+ ['সই রিসাইজ','#4f46e5','#e0e7ff','<path d="M3 17c3-9 5-11 6-7s2 4 4-1 3 4 8 0M3 21h18"/>'],
+ ['PDF মার্জ','#0891b2','#cffafe','<rect x="3" y="3" width="11" height="14" rx="2"/><path d="M10 21h8a3 3 0 0 0 3-3V9"/>']];
+const icons={};
+const svgImg=(c,p)=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);
+ i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>')});
+const FB='"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif';
+async function fonts(){try{await Promise.all(['500','700','800'].map(w=>document.fonts.load(w+' 60px "Noto Sans Bengali"')).concat([document.fonts.load('700 60px Inter')]))}catch(e){}}
+function fit(g,txt,w,px,wt){let s=px;do{g.font=wt+' '+s+'px '+FB;if(g.measureText(txt).width<=w)break;s-=2}while(s>34);return s}
+function wrap(g,txt,w){const out=[];let l='';for(const word of txt.split(' ')){const x=l?l+' '+word:word;if(g.measureText(x).width>w&&l){out.push(l);l=word}else l=x}if(l)out.push(l);return out}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+async function drawPoster(cv,name,code){
+ await fonts();for(const t of TOOLS)if(!icons[t[0]])icons[t[0]]=await svgImg(t[1],t[3]);
+ const W=1748,H=2480,g=cv.getContext('2d'),C='#0f766e';
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='alphabetic';
+ /* উপরের ব্যান্ড: লোগো + নাম */
+ g.fillStyle=C;g.fillRect(0,0,W,250);
+ g.save();g.translate(150,50);g.scale(2.4,2.4);g.fillStyle='#fff';g.fill(new Path2D('M6 31 32 7l26 24v27H6z'));g.fillStyle=C;g.fill(new Path2D('M24 24H42V29H30V34H39V39H30V49H24Z'));g.restore();
+ g.fillStyle='#fff';g.textAlign='left';g.font='800 118px '+FB;g.fillText('PDF ঘর',330,155);g.font='500 40px '+FB;g.fillText('pdfghor.xyz — ফ্রি PDF ও ছবির টুলস',334,215);
+ /* দোকানের নাম */
+ g.textAlign='center';g.fillStyle='#0f172a';const ns=fit(g,name,W-200,130,'800');g.fillText(name,W/2,420);
+ /* শিরোনাম */
+ g.fillStyle=C;g.font='800 92px '+FB;const hl='NID ও ছবি পাঠাতে QR কোড স্ক্যান করুন';const hs=fit(g,hl,W-160,92,'800');g.fillText(hl,W/2,555);
+ g.fillStyle='#64748b';g.font='500 46px '+FB;g.fillText('Scan the QR code to send your NID & photos',W/2,630);
+ /* QR */
+ const q=new __QR(-1,3);q.addData(PGShop.link(code));q.make();const n=q.getModuleCount(),box=900,pad=44,k=Math.floor((box-2*pad)/n),qs=k*n,bx=(W-box)/2,by=690;
+ g.fillStyle='#fff';rr(g,bx,by,box,box,48);g.fill();g.lineWidth=12;g.strokeStyle=C;g.stroke();
+ g.fillStyle='#000';const ox=bx+(box-qs)/2,oy=by+(box-qs)/2;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect(ox+c*k,oy+r*k,k,k);
+ /* কোড */
+ g.fillStyle='#0f172a';g.font='600 44px '+FB;g.fillText('কোড',W/2,1690);
+ g.fillStyle=C;g.font='700 104px Inter, monospace';g.fillText(code.split('').join(' '),W/2,1795);
+ g.fillStyle='#64748b';g.font='500 38px '+FB;g.fillText('QR স্ক্যান না হলে ফোনে pdfghor.xyz/send খুলে এই কোড লিখুন',W/2,1855);
+ /* ধাপ */
+ const steps=['ফোনের ক্যামেরায় QR স্ক্যান করুন','NID / ছবি / A4 বেছে নিন','ছবি পাঠান — দোকানি পেয়ে যাবেন'];
+ steps.forEach((s,i)=>{const cx=330+i*544,cy=1960;g.fillStyle=C;g.beginPath();g.arc(cx,cy,34,0,7);g.fill();g.fillStyle='#fff';g.font='800 40px '+FB;g.textAlign='center';g.fillText(['১','২','৩'][i],cx,cy+14);
+  g.fillStyle='#0f172a';g.font='600 36px '+FB;wrap(g,s,420).forEach((l,j)=>g.fillText(l,cx,cy+90+j*46))});
+ /* টুল-তালিকা */
+ g.strokeStyle='#e2e8f0';g.lineWidth=4;g.beginPath();g.moveTo(100,2110);g.lineTo(W-100,2110);g.stroke();
+ g.fillStyle='#0f172a';g.font='700 40px '+FB;g.fillText('PDF ঘরে আরও ফ্রি টুলস',W/2,2170);
+ const cw=(W-160)/8;TOOLS.forEach((t,i)=>{const cx=80+cw*i+cw/2,top=2200;g.fillStyle=t[2];rr(g,cx-52,top,104,104,26);g.fill();if(icons[t[0]])g.drawImage(icons[t[0]],cx-34,top+18,68,68);
+  g.fillStyle='#334155';g.font='600 28px '+FB;wrap(g,t[0],cw-8).forEach((l,j)=>g.fillText(l,cx,top+148+j*34))});
+ g.fillStyle='#64748b';g.font='500 32px '+FB;g.fillText('pdfghor.xyz · ফ্রি · লগইন লাগে না · ফাইল সার্ভারে আপলোড হয় না',W/2,2440)}
+/* ---- ইউআই ---- */
+let drawT=0,lastKey='';
+function nm(){return $('#sn').value.trim()}
+function redraw(){const s=PGShop.get(),cv=$('#pv'),name=nm()||T('আপনার দোকানের নাম','Your shop name');if(!s)return;const key=name+'|'+s.code;if(key===lastKey)return;lastKey=key;
+ clearTimeout(drawT);drawT=setTimeout(()=>drawPoster(cv,name,s.code),150)}
+function stateUI(st){const s=PGShop.get();
+ $('#off').classList.toggle('hidden',!!s);$('#on').classList.toggle('hidden',!s);$('#pvc').classList.toggle('hidden',!s);
+ if(s){$('#codeBox').textContent=s.code;
+  const b=$('#st');let k='wait',m;
+  if(st.err==='busy'){m=T('এই কোড অন্য ট্যাব বা কম্পিউটারে চালু আছে। এক সময়ে একটাতেই চলে। একটু অপেক্ষা করুন…','This code is active in another tab or computer. Only one can run at a time. Please wait…')}
+  else if(st.err==='net'){m=T('ইন্টারনেটে সমস্যা, আবার চেষ্টা চলছে…','Network problem, retrying…')}
+  else if(st.online){k='on';m=(st.otherTab?T('চালু আছে (অন্য ট্যাবে চলছে) — ','Running (in another tab) — '):T('চালু আছে — ','Running — '))+T('কাস্টমার এখন ছবি পাঠাতে পারবে।','customers can send photos now.')+(st.phones?' '+bnum(st.phones)+T(' টি ফোন যুক্ত।',' phone(s) connected.'):'')}
+  else m=T('সংযোগ হচ্ছে…','Connecting…');
+  b.className='st '+k;$('#stx').textContent=m}
+ $('#adv').innerHTML=s?T('কোড বদলাতে চান? ','Want a different code? ')+'<button class="lk" id="nw">'+T('নতুন কোড বানান','Make a new code')+'</button> · <button class="lk" id="off2">'+T('QR বন্ধ করুন','Turn off QR')+'</button>':''}
+PGShop.on(st=>{stateUI(st);redraw()});
+$('#mk').onclick=()=>{const s=PGShop.create(nm());lastKey='';stateUI(PGShop.state());$('#sn').focus();redraw()};
+let rn=0;$('#sn').addEventListener('input',()=>{clearTimeout(rn);rn=setTimeout(()=>{PGShop.rename(nm());redraw()},250);redraw()});
+const sv=PGShop.get();if(sv)$('#sn').value=sv.name||'';
+$('#dl').onclick=async()=>{const name=nm(),s=PGShop.get();if(!s)return;
+ if(!name){PG.toast(T('আগে দোকানের নাম লিখুন','Enter the shop name first'));$('#sn').focus();return}
+ PGShop.rename(name);PG.busy(T('PDF তৈরি হচ্ছে…','Creating PDF…'));
+ try{const cv=document.createElement('canvas');cv.width=1748;cv.height=2480;await drawPoster(cv,name,s.code);
+  const jpg=await new Promise(r=>cv.toBlob(r,'image/jpeg',.93)),{PDFDocument}=PDFLib,pdf=await PDFDocument.create(),im=await pdf.embedJpg(await jpg.arrayBuffer()),pg=pdf.addPage([419.53,595.28]);
+  pg.drawImage(im,{x:0,y:0,width:419.53,height:595.28});pdf.setTitle('PDF Ghor — Shop QR card');
+  const bytes=await pdf.save();PG.save(new Blob([bytes],{type:'application/pdf'}),'PDF-Ghor-Shop-QR-A5.pdf')}
+ catch(e){console.error(e);PG.toast(T('PDF তৈরি করা যায়নি','Could not create the PDF'))}finally{PG.busy()}};
+$('#ib').onclick=()=>PGShop.openInbox();
+$('#rb').onclick=()=>{const r=PGShop.restore($('#rc').value,nm());const m=$('#rm');
+ if(!r){m.style.color='#b91c1c';m.textContent=T('৮ অক্ষরের সঠিক কোড দিন (ছাপানো কার্ডে যেটা আছে)।','Enter the correct 8-character code from your printed card.');return}
+ m.style.color='#15803d';m.textContent=T('কোড ফিরে এসেছে — ছাপানো QR আবার কাজ করবে।','Code restored — your printed QR works again.');$('#rc').value='';$('#sn').value=r.name||nm();lastKey='';stateUI(PGShop.state());redraw()};
+document.addEventListener('click',e=>{
+ if(e.target.id==='nw'){if(confirm(T('নতুন কোড বানালে আগের ছাপানো QR আর কাজ করবে না। নতুন করে প্রিন্ট করতে হবে। এগোবেন?','A new code makes your old printed QR stop working. You will need to print again. Continue?'))){PGShop.create(nm());lastKey='';stateUI(PGShop.state());redraw()}}
+ if(e.target.id==='off2'){if(confirm(T('QR বন্ধ করলে ছবি গ্রহণ বন্ধ হবে। কোড মুছে যাবে, তাই কোডটা কোথাও লিখে রাখুন। বন্ধ করবেন?','Turning it off stops receiving photos and deletes the code from this browser, so note the code down first. Turn off?'))){PGShop.disable();lastKey='';stateUI(PGShop.state())}}});
+/* ভাষা বদলালে প্লেসহোল্ডার ও ডাইনামিক লেখা নতুন করে */
+const ph=()=>{[...document.querySelectorAll('[data-ph]')].forEach(e=>{const p=e.dataset.ph.split('|');e.placeholder=T(p[0],p[1]||p[0])});stateUI(PGShop.state());lastKey='';redraw()};
+PG.cb.push(ph);ph();
+})();
+</script></body></html>

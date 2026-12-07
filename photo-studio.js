@@ -1195,6 +1195,8 @@ function relabel(){
 }
 PG.cb.push(()=>{try{relabel();renderTray();syncPanel();updTop();if(S.view){renderPvList();schedSheet()}}catch(e){console.error(e)}});
 PG.ps={keyMask,layout,S,render};
+/* দোকানের ইনবক্স থেকে ছবি নেওয়া */
+window.PGInboxTab='photo';window.PGInboxUse=async items=>{await addFiles(items.map(i=>i.file),true)};
 hydrate();
 $$('button[data-tt],a[data-tt]').forEach(b=>{if(!b.title){const p=b.dataset.tt.split('|');b.title=T(p[0],p[1]||p[0])}});
 showView();

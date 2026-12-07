@@ -325,5 +325,7 @@ $('#phd').addEventListener('click',async e=>{
  if(k==='stop')phStop()});
 
 PG.cb.push(()=>{render();if($('#phd').open)phUI()});
+/* দোকানের ইনবক্স থেকে ছবি নেওয়া */
+window.PGInboxTab='a4';window.PGInboxUse=async items=>{await addFiles(items.map(i=>i.file))};
 render();
 })();
