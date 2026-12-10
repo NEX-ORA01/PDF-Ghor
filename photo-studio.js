@@ -324,8 +324,72 @@ function aiGuided(I,p,w,h,r,eps){
  for(let i=0;i<n;i++)q[i]=Math.min(1,Math.max(0,ma[i]*I[i]+mb[i]));
  return q;
 }
+/* কানেক্টেড কম্পোনেন্ট লেবেল (৪-দিক) — mask[i]==val এমন পিক্সেলের দল */
+function aiLabel(mask,w,h,val){
+ const n=w*h,lab=new Int32Array(n).fill(-1),sizes=[],touch=[],st=new Int32Array(n);
+ for(let s=0;s<n;s++){
+  if(lab[s]!==-1||mask[s]!==val)continue;
+  const id=sizes.length;let sp=0,cnt=0,tb=false;
+  st[sp++]=s;lab[s]=id;
+  while(sp){
+   const p=st[--sp],x=p%w,y=(p-x)/w;cnt++;
+   if(x===0||y===0||x===w-1||y===h-1)tb=true;
+   if(x>0&&lab[p-1]===-1&&mask[p-1]===val){lab[p-1]=id;st[sp++]=p-1}
+   if(x<w-1&&lab[p+1]===-1&&mask[p+1]===val){lab[p+1]=id;st[sp++]=p+1}
+   if(y>0&&lab[p-w]===-1&&mask[p-w]===val){lab[p-w]=id;st[sp++]=p-w}
+   if(y<h-1&&lab[p+w]===-1&&mask[p+w]===val){lab[p+w]=id;st[sp++]=p+w}
+  }
+  sizes.push(cnt);touch.push(tb);
+ }
+ return{lab,sizes,touch};
+}
+/* ছোট ছিটকে থাকা টুকরো মুছে ফেলা + ভেতরের ছোট ফুটো ভরাট */
+function aiCleanAlpha(a,w,h){
+ const n=w*h,fg=new Uint8Array(n);
+ for(let i=0;i<n;i++)fg[i]=a[i]>.5?1:0;
+ const L=aiLabel(fg,w,h,1);
+ let mx=0;for(const s of L.sizes)if(s>mx)mx=s;
+ const keep=L.sizes.map(s=>s>=mx*.04);
+ const dead=new Uint8Array(n);
+ for(let i=0;i<n;i++)if(fg[i]&&!keep[L.lab[i]])dead[i]=1;
+ /* মরা টুকরোর আশেপাশের নরম পিক্সেলও সরানো (২ পিক্সেল) */
+ for(let i=0;i<n;i++){
+  if(!dead[i])continue;
+  const x=i%w,y=(i-x)/w;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+   const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;
+   const j=yy*w+xx;
+   if(!(fg[j]&&keep[L.lab[j]]))a[j]=0;
+  }
+ }
+ /* ভেতরের ছোট ফুটো (বাইরের সাথে যুক্ত নয়) */
+ const hm=new Uint8Array(n);for(let i=0;i<n;i++)hm[i]=a[i]>.5?1:0;
+ const H=aiLabel(hm,w,h,0),lim=n*.003;
+ for(let i=0;i<n;i++){const l=H.lab[i];if(l>=0&&!H.touch[l]&&H.sizes[l]<lim)a[i]=1}
+ return a;
+}
+/* ধারের রঙ পরিষ্কার: আলফা থেকে আসল সামনের রঙ অনুমান (blur-fusion) */
+function aiFgEst(ch,a,w,h){
+ const n=w*h,r1=Math.max(6,Math.round(Math.max(w,h)/14)),r2=3;
+ const F=new Float32Array(n),B=new Float32Array(n),ia=new Float32Array(n);
+ for(let i=0;i<n;i++)ia[i]=1-a[i];
+ const pass=(I,r)=>{
+  const Ia=new Float32Array(n),Ib=new Float32Array(n);
+  for(let i=0;i<n;i++){Ia[i]=I[i]*a[i];Ib[i]=I[i]*ia[i]}
+  const bIa=aiBox(Ia,w,h,r),bA=aiBox(a,w,h,r),bIb=aiBox(Ib,w,h,r),bB=aiBox(ia,w,h,r),o=new Float32Array(n);
+  for(let i=0;i<n;i++){
+   const f1=bIa[i]/(bA[i]+1e-4),b1=bIb[i]/(bB[i]+1e-4);
+   const f=f1+a[i]*(I[i]-a[i]*f1-ia[i]*b1);
+   o[i]=Math.min(1,Math.max(0,f));
+  }
+  return o;
+ };
+ const s1=pass(ch,r1);
+ return pass(s1,r2).map((v,i)=>a[i]>.98?ch[i]:v);
+}
+
 /* ধার পরিষ্কার: সামান্য কনট্রাস্ট বাড়িয়ে ঝাপসা কিনারার ছায়া কমানো */
-const aiCurve=v=>{const t=Math.min(1,Math.max(0,(v-.08)/.84));return t*t*(3-2*t)};
+const aiCurve=v=>{const t=Math.min(1,Math.max(0,(v-.15)/.8));return t*t*(3-2*t)};
 async function aiCut(it,onp){
  aiOnp=onp||null;aiLastErr='';
  const bw=it.base.width,bh=it.base.height;
@@ -347,18 +411,42 @@ async function aiCut(it,onp){
  const up=mk(sw,sh),ug=up.getContext('2d');
  ug.imageSmoothingEnabled=true;ug.imageSmoothingQuality='high';ug.drawImage(mc,0,0,sw,sh);
  const ud=ug.getImageData(0,0,sw,sh).data,sd=sg.getImageData(0,0,sw,sh).data,n=sw*sh;
- const P=new Float32Array(n),G=new Float32Array(n);
- for(let i=0;i<n;i++){P[i]=ud[i*4+3]/255;G[i]=(sd[i*4]*.299+sd[i*4+1]*.587+sd[i*4+2]*.114)/255}
+ const P=new Float32Array(n),G=new Float32Array(n),CR=new Float32Array(n),CG=new Float32Array(n),CB=new Float32Array(n);
+ for(let i=0;i<n;i++){
+  P[i]=ud[i*4+3]/255;
+  CR[i]=sd[i*4]/255;CG[i]=sd[i*4+1]/255;CB[i]=sd[i*4+2]/255;
+  G[i]=CR[i]*.299+CG[i]*.587+CB[i]*.114;
+ }
  const rad=Math.max(3,Math.round(Math.max(sw,sh)/170));
- const Q=aiGuided(G,P,sw,sh,rad,1e-4);
- const fd=ug.createImageData(sw,sh);
- for(let i=0;i<n;i++)fd.data[i*4+3]=Math.round(aiCurve(Q[i])*255);
+ const Q=aiGuided(G,P,sw,sh,rad,1e-4),A=new Float32Array(n);
+ for(let i=0;i<n;i++)A[i]=aiCurve(Q[i]);
+ aiCleanAlpha(A,sw,sh);                       /* ছিটকে থাকা টুকরো মোছা, ছোট ফুটো ভরা */
+ const FR=aiFgEst(CR,A,sw,sh),FG=aiFgEst(CG,A,sw,sh),FB=aiFgEst(CB,A,sw,sh); /* ধারের ব্যাকগ্রাউন্ড-রঙ সরানো */
+ const fd=ug.createImageData(sw,sh),cd0=ug.createImageData(sw,sh);
+ for(let i=0;i<n;i++){
+  fd.data[i*4+3]=Math.round(A[i]*255);
+  cd0.data[i*4]=Math.round(FR[i]*255);cd0.data[i*4+1]=Math.round(FG[i]*255);cd0.data[i*4+2]=Math.round(FB[i]*255);cd0.data[i*4+3]=255;
+ }
  const fm=mk(sw,sh);fm.getContext('2d').putImageData(fd,0,0);
- /* আসল মাপের ছবিতে মাস্ক বসানো */
+ const fcs=mk(sw,sh);fcs.getContext('2d').putImageData(cd0,0,0);
+ /* আসল মাপের ছবিতে বসানো */
  const c=mk(bw,bh),g=c.getContext('2d');
- g.imageSmoothingQuality='high';g.drawImage(it.base,0,0,bw,bh);
- g.globalCompositeOperation='destination-in';g.drawImage(fm,0,0,bw,bh);
- g.globalCompositeOperation='source-over';
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(it.base,0,0,bw,bh);
+ if(bw*bh<=6e6){
+  const od=g.getImageData(0,0,bw,bh),o=od.data;
+  const ac=mk(bw,bh),ag=ac.getContext('2d');ag.imageSmoothingEnabled=true;ag.imageSmoothingQuality='high';ag.drawImage(fm,0,0,bw,bh);
+  const fc=mk(bw,bh),fg2=fc.getContext('2d');fg2.imageSmoothingEnabled=true;fg2.imageSmoothingQuality='high';fg2.drawImage(fcs,0,0,bw,bh);
+  const ad=ag.getImageData(0,0,bw,bh).data,fdat=fg2.getImageData(0,0,bw,bh).data;
+  for(let i=0,m=bw*bh;i<m;i++){
+   const al=ad[i*4+3],q=i*4;
+   if(al<250){o[q]=fdat[q];o[q+1]=fdat[q+1];o[q+2]=fdat[q+2]}  /* ধারে: পরিষ্কার রঙ; ভেতরে: আসল পিক্সেল */
+   o[q+3]=al;
+  }
+  g.putImageData(od,0,0);
+ }else{
+  g.globalCompositeOperation='destination-in';g.drawImage(fm,0,0,bw,bh);
+  g.globalCompositeOperation='source-over';
+ }
  return c;
  }catch(e){aiLastErr='post: '+aiErrTxt(e);throw e}
 }
