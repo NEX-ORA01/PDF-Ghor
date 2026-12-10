@@ -239,16 +239,18 @@ const warpC=(q,rt)=>c=>{
    ৩) দুটোই ব্যর্থ হলে আগের মতো একরঙা ব্যাকগ্রাউন্ড অটো মোছা (removeBg-এর catch)।
    মডেলের মাস্ক guided filter দিয়ে ছবির আসল ধারের সাথে মিলিয়ে পরিষ্কার করা হয়। */
 const AISIDE=1024;
-const AILIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1';
+const AICDN=v=>'https://cdn.jsdelivr.net/npm/@huggingface/transformers@'+v;
 const AITIERS=[
- {id:'birefnet',repo:'wonfy/BiRefNet_lite-ONNX-webgpu',gpu:true,key:'input_image',sig:true,opts:{device:'webgpu',dtype:'fp32',model_file_name:'model_fp16'}},
- {id:'modnet',repo:'Xenova/modnet',gpu:false,key:'input',sig:false,opts:{}}
+ {id:'birefnet',lib:'4.3.1',repo:'wonfy/BiRefNet_lite-ONNX-webgpu',gpu:true,key:'input_image',sig:true,opts:{device:'webgpu',dtype:'fp32',model_file_name:'model_fp16'}},
+ {id:'modnet',lib:'3.8.1',repo:'Xenova/modnet',gpu:false,key:'input',sig:false,opts:{device:'wasm',dtype:'fp32'}}
 ];
-let aiLib=null,aiBusy=false,aiWarmed=false,aiStart=0,aiOnp=null,aiLastErr='';
-const aiErrTxt=e=>String((e&&(e.message||e))||e).replace(/\s+/g,' ').slice(0,140);
+let aiLibs={},aiGpuP=null,aiBusy=false,aiWarmed=false,aiStart=0,aiOnp=null,aiLastErr='';
+const aiErrTxt=e=>String((e&&(e.message||e))||e).replace(/\s+/g,' ').slice(0,200);
 const aiEng={};
-const aiLoad=()=>aiLib||(aiLib=import(AILIB).catch(e=>{aiLib=null;throw e}));
-const aiTiers=()=>AITIERS.filter(t=>!t.gpu||(typeof navigator!=='undefined'&&navigator.gpu));
+const aiLoad=v=>aiLibs[v]||(aiLibs[v]=import(AICDN(v)).catch(e=>{delete aiLibs[v];throw e}));
+/* WebGPU আছে কিনা সত্যিকারের অ্যাডাপ্টার চেয়ে দেখা — না থাকলে ১২০ MB নামানোই হবে না */
+const aiGpu=()=>aiGpuP||(aiGpuP=(async()=>{try{return !!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){return false}})());
+const aiTierList=async()=>{const g=await aiGpu();return AITIERS.filter(t=>!t.gpu||g)};
 /* ডাউনলোডের মোট অগ্রগতি (সব ফাইল মিলিয়ে) */
 const aiProg=()=>{const f={};return p=>{
  if(!p||p.status!=='progress'||!p.total||!aiOnp)return;
@@ -256,10 +258,9 @@ const aiProg=()=>{const f={};return p=>{
  let a=0,b=0;for(const k in f){a+=f[k][0];b+=f[k][1]}
  if(b)aiOnp('dl',a,b);
 }};
-function aiGet(i){
- const tr=aiTiers()[i];
+function aiGet(tr){
  return aiEng[tr.id]||(aiEng[tr.id]=(async()=>{
-  const L=await aiLoad(),cb=aiProg();
+  const L=await aiLoad(tr.lib),cb=aiProg();
   const model=await L.AutoModel.from_pretrained(tr.repo,{...tr.opts,progress_callback:cb});
   const proc=await L.AutoProcessor.from_pretrained(tr.repo,{progress_callback:cb});
   return{tr,L,model,proc};
@@ -270,7 +271,7 @@ function aiWarm(){
  const c=navigator.connection;
  if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')))return; /* ধীর নেটে আগেভাগে নামাই না — বাটন চাপলে নামবে */
  aiWarmed=true;
- aiGet(aiStart).catch(()=>{aiWarmed=false});
+ aiTierList().then(l=>aiGet(l[Math.min(aiStart,l.length-1)])).catch(()=>{aiWarmed=false});
 }
 /* মডেল চালিয়ে 0..1 মাস্ক (Float32Array, w×h) আনা */
 async function aiInfer(eng,blob){
@@ -326,16 +327,16 @@ function aiGuided(I,p,w,h,r,eps){
 /* ধার পরিষ্কার: সামান্য কনট্রাস্ট বাড়িয়ে ঝাপসা কিনারার ছায়া কমানো */
 const aiCurve=v=>{const t=Math.min(1,Math.max(0,(v-.08)/.84));return t*t*(3-2*t)};
 async function aiCut(it,onp){
- aiOnp=onp||null;
+ aiOnp=onp||null;aiLastErr='';
  const bw=it.base.width,bh=it.base.height;
  const k=Math.min(1,AISIDE/Math.max(bw,bh)),sw=Math.max(1,Math.round(bw*k)),sh=Math.max(1,Math.round(bh*k));
  const sm=mk(sw,sh),sg=sm.getContext('2d');
  sg.imageSmoothingQuality='high';sg.drawImage(it.base,0,0,sw,sh);
- const blob=await PG.blob(sm,'image/png'),tiers=aiTiers();
+ const blob=await PG.blob(sm,'image/png'),tiers=await aiTierList();
  let r=null,err=null;
  for(let i=Math.min(aiStart,tiers.length-1);i<tiers.length&&!r;i++){
-  try{r=await aiInfer(await aiGet(i),blob);aiStart=i}
-  catch(e){err=e;aiLastErr=tiers[i].id+': '+aiErrTxt(e);console.warn('bg-removal tier failed:',tiers[i].id,e);delete aiEng[tiers[i].id];aiStart=i+1}
+  try{r=await aiInfer(await aiGet(tiers[i]),blob);aiStart=i}
+  catch(e){err=e;aiLastErr+=(aiLastErr?' | ':'')+tiers[i].id+': '+aiErrTxt(e);console.warn('bg-removal tier failed:',tiers[i].id,e);delete aiEng[tiers[i].id];aiStart=i+1}
  }
  if(!r){aiStart=0;throw err||new Error('ai')}
  /* মাস্ক → ছবির মাপে বড় করা (bilinear) */
