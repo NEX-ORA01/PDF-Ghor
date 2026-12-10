@@ -433,26 +433,29 @@ async function aiCut(it,onp){
  const rad=Math.max(3,Math.round(Math.max(sw,sh)/170));
  const Q=aiGuided(G,P,sw,sh,rad,1e-4),A=new Float32Array(n);
  for(let i=0;i<n;i++)A[i]=aiCurve(Q[i]);
- aiCleanAlpha(A,sw,sh);                       /* ছিটকে থাকা টুকরো মোছা, ছোট ফুটো ভরা */
- const FR=aiFgEst(CR,A,sw,sh),FG=aiFgEst(CG,A,sw,sh),FB=aiFgEst(CB,A,sw,sh); /* ধারের ব্যাকগ্রাউন্ড-রঙ সরানো */
- const fd=ug.createImageData(sw,sh),cd0=ug.createImageData(sw,sh);
- for(let i=0;i<n;i++){
-  fd.data[i*4+3]=Math.round(A[i]*255);
-  cd0.data[i*4]=Math.round(FR[i]*255);cd0.data[i*4+1]=Math.round(FG[i]*255);cd0.data[i*4+2]=Math.round(FB[i]*255);cd0.data[i*4+3]=255;
- }
+ /* ডিফল্ট = যাচাই-করা নিরাপদ পথ (guided filter + destination-in)।
+    এক্সট্রা ধাপ শুধু URL-এ ?pp=c (টুকরো মোছা) ও ?pp=f (ধারের রঙ পরিষ্কার) দিলে চালু হয়। */
+ let pp='';try{pp=new URLSearchParams(location.search).get('pp')||''}catch(e){}
+ const doClean=pp.indexOf('c')>=0,doF=pp.indexOf('f')>=0&&bw*bh<=6e6;
+ if(doClean)aiCleanAlpha(A,sw,sh);
+ const fd=ug.createImageData(sw,sh);
+ for(let i=0;i<n;i++)fd.data[i*4+3]=Math.round(A[i]*255);
  const fm=mk(sw,sh);fm.getContext('2d').putImageData(fd,0,0);
- const fcs=mk(sw,sh);fcs.getContext('2d').putImageData(cd0,0,0);
  /* আসল মাপের ছবিতে বসানো */
  const c=mk(bw,bh),g=c.getContext('2d');
- g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(it.base,0,0,bw,bh);
- if(bw*bh<=6e6){
+ g.imageSmoothingQuality='high';g.drawImage(it.base,0,0,bw,bh);
+ if(doF){
+  const FR=aiFgEst(CR,A,sw,sh),FG=aiFgEst(CG,A,sw,sh),FB=aiFgEst(CB,A,sw,sh);
+  const cd0=ug.createImageData(sw,sh);
+  for(let i=0;i<n;i++){cd0.data[i*4]=Math.round(FR[i]*255);cd0.data[i*4+1]=Math.round(FG[i]*255);cd0.data[i*4+2]=Math.round(FB[i]*255);cd0.data[i*4+3]=255}
+  const fcs=mk(sw,sh);fcs.getContext('2d').putImageData(cd0,0,0);
   const od=g.getImageData(0,0,bw,bh),o=od.data;
   const ac=mk(bw,bh),ag=ac.getContext('2d');ag.imageSmoothingEnabled=true;ag.imageSmoothingQuality='high';ag.drawImage(fm,0,0,bw,bh);
   const fc=mk(bw,bh),fg2=fc.getContext('2d');fg2.imageSmoothingEnabled=true;fg2.imageSmoothingQuality='high';fg2.drawImage(fcs,0,0,bw,bh);
   const ad=ag.getImageData(0,0,bw,bh).data,fdat=fg2.getImageData(0,0,bw,bh).data;
   for(let i=0,m=bw*bh;i<m;i++){
    const al=ad[i*4+3],q=i*4;
-   if(al<250){o[q]=fdat[q];o[q+1]=fdat[q+1];o[q+2]=fdat[q+2]}  /* ধারে: পরিষ্কার রঙ; ভেতরে: আসল পিক্সেল */
+   if(al<250){o[q]=fdat[q];o[q+1]=fdat[q+1];o[q+2]=fdat[q+2]}
    o[q+3]=al;
   }
   g.putImageData(od,0,0);
