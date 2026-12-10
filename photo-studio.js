@@ -233,36 +233,129 @@ const warpC=(q,rt)=>c=>{
  og.putImageData(od,0,0);return o;
 };
 
-/* ---------- AI ব্যাকগ্রাউন্ড রিমুভ (@imgly/background-removal) ----------
-   দ্রুত করার উপায়: ছবি ১০২৪px-এ ছোট করে মডেলে দেওয়া হয় (মডেল নিজেও এই মাপেই চলে),
-   WebGPU থাকলে GPU, নইলে CPU; কাজ ওয়ার্কারে চলে তাই পেজ আটকায় না; মডেল আগে থেকেই নামানো হয়। */
+/* ---------- AI ব্যাকগ্রাউন্ড রিমুভ (Transformers.js + BiRefNet_lite / MODNet) ----------
+   ১) WebGPU থাকলে BiRefNet_lite (fp16, সেরা মান, চুলের ধারও ভালো) — প্রথমবার প্রায় ১২০ MB নামে, তারপর ব্রাউজারে জমা থাকে।
+   ২) WebGPU না থাকলে বা ১ নম্বর ব্যর্থ হলে MODNet (প্রায় ২৬ MB, পোর্ট্রেটে ভালো)।
+   ৩) দুটোই ব্যর্থ হলে আগের মতো একরঙা ব্যাকগ্রাউন্ড অটো মোছা (removeBg-এর catch)।
+   মডেলের মাস্ক guided filter দিয়ে ছবির আসল ধারের সাথে মিলিয়ে পরিষ্কার করা হয়। */
 const AISIDE=1024;
-let aiLib=null,aiBusy=false,aiOk=0,aiWarmed=false;
-const aiLoad=()=>aiLib||(aiLib=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm').catch(e=>{aiLib=null;throw e}));
-const aiCfgs=()=>{
- const b={output:{format:'image/png'}},a=[];
- if(navigator.gpu)a.push({...b,device:'gpu',proxyToWorker:true});
- a.push({...b,device:'cpu',proxyToWorker:true});
- a.push({});
- return a;
-};
-function aiWarm(){
- if(aiWarmed||navigator.onLine===false)return;aiWarmed=true;
- aiLoad().then(l=>l.preload&&l.preload(aiCfgs()[aiOk]||{})).catch(()=>{aiWarmed=false});
+const AILIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1';
+const AITIERS=[
+ {id:'birefnet',repo:'wonfy/BiRefNet_lite-ONNX-webgpu',gpu:true,key:'input_image',sig:true,opts:{device:'webgpu',dtype:'fp32',model_file_name:'model_fp16'}},
+ {id:'modnet',repo:'Xenova/modnet',gpu:false,key:'input',sig:false,opts:{}}
+];
+let aiLib=null,aiBusy=false,aiWarmed=false,aiStart=0,aiOnp=null;
+const aiEng={};
+const aiLoad=()=>aiLib||(aiLib=import(AILIB).catch(e=>{aiLib=null;throw e}));
+const aiTiers=()=>AITIERS.filter(t=>!t.gpu||(typeof navigator!=='undefined'&&navigator.gpu));
+/* ডাউনলোডের মোট অগ্রগতি (সব ফাইল মিলিয়ে) */
+const aiProg=()=>{const f={};return p=>{
+ if(!p||p.status!=='progress'||!p.total||!aiOnp)return;
+ f[p.file]=[p.loaded||0,p.total];
+ let a=0,b=0;for(const k in f){a+=f[k][0];b+=f[k][1]}
+ if(b)aiOnp('dl',a,b);
+}};
+function aiGet(i){
+ const tr=aiTiers()[i];
+ return aiEng[tr.id]||(aiEng[tr.id]=(async()=>{
+  const L=await aiLoad(),cb=aiProg();
+  const model=await L.AutoModel.from_pretrained(tr.repo,{...tr.opts,progress_callback:cb});
+  const proc=await L.AutoProcessor.from_pretrained(tr.repo,{progress_callback:cb});
+  return{tr,L,model,proc};
+ })().catch(e=>{delete aiEng[tr.id];throw e}));
 }
-async function aiCut(it,onp){
- const lib=await aiLoad(),rb=lib.removeBackground||lib.default;
- const k=Math.min(1,AISIDE/Math.max(it.base.width,it.base.height)),sm=mk(it.base.width*k,it.base.height*k),sg=sm.getContext('2d');
- sg.imageSmoothingQuality='high';sg.drawImage(it.base,0,0,sm.width,sm.height);
- const blob=await PG.blob(sm,'image/png'),cfgs=aiCfgs();
- let out=null,err=null;
- for(let n=0;n<cfgs.length&&!out;n++){
-  const i=(aiOk+n)%cfgs.length;
-  try{out=await rb(blob,{...cfgs[i],progress:onp});aiOk=i}catch(e){err=e;console.warn('bg-removal config failed',i,e)}
+function aiWarm(){
+ if(aiWarmed||navigator.onLine===false)return;
+ const c=navigator.connection;
+ if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')))return; /* ধীর নেটে আগেভাগে নামাই না — বাটন চাপলে নামবে */
+ aiWarmed=true;
+ aiGet(aiStart).catch(()=>{aiWarmed=false});
+}
+/* মডেল চালিয়ে 0..1 মাস্ক (Float32Array, w×h) আনা */
+async function aiInfer(eng,blob){
+ const {L,model,proc,tr}=eng;
+ const img=await L.RawImage.fromBlob(blob);
+ const {pixel_values}=await proc(img);
+ const res=await model({[tr.key]:pixel_values});
+ const t=res.output_image||res.output||res[Object.keys(res)[0]];
+ const d=t.dims,h=d[d.length-2],w=d[d.length-1],src=t.data,n=w*h,m=new Float32Array(n);
+ for(let i=0;i<n;i++){const v=+src[i];m[i]=tr.sig?1/(1+Math.exp(-v)):Math.min(1,Math.max(0,v))}
+ return{m,w,h};
+}
+/* Guided filter (He et al.) — box filter integral image দিয়ে O(N) */
+function aiBox(src,w,h,r){
+ const out=new Float32Array(w*h),tmp=new Float64Array(w*h);
+ for(let y=0;y<h;y++){
+  let s=0,o=y*w;
+  for(let x=0;x<=r&&x<w;x++)s+=src[o+x];
+  for(let x=0;x<w;x++){
+   const c=Math.min(w-1,x+r)-Math.max(0,x-r)+1;
+   tmp[o+x]=s/c;
+   const add=x+r+1,sub=x-r;
+   if(add<w)s+=src[o+add];
+   if(sub>=0)s-=src[o+sub];
+  }
  }
- if(!out)throw err||new Error('ai');
- const bm=await createImageBitmap(out),c=mk(it.base.width,it.base.height),g=c.getContext('2d');
- g.imageSmoothingQuality='high';g.drawImage(bm,0,0,c.width,c.height);
+ for(let x=0;x<w;x++){
+  let s=0;
+  for(let y=0;y<=r&&y<h;y++)s+=tmp[y*w+x];
+  for(let y=0;y<h;y++){
+   const c=Math.min(h-1,y+r)-Math.max(0,y-r)+1;
+   out[y*w+x]=s/c;
+   const add=y+r+1,sub=y-r;
+   if(add<h)s+=tmp[add*w+x];
+   if(sub>=0)s-=tmp[sub*w+x];
+  }
+ }
+ return out;
+}
+function aiGuided(I,p,w,h,r,eps){
+ const n=w*h,Ip=new Float32Array(n),II=new Float32Array(n);
+ for(let i=0;i<n;i++){Ip[i]=I[i]*p[i];II[i]=I[i]*I[i]}
+ const mI=aiBox(I,w,h,r),mp=aiBox(p,w,h,r),mIp=aiBox(Ip,w,h,r),mII=aiBox(II,w,h,r);
+ const a=new Float32Array(n),b=new Float32Array(n);
+ for(let i=0;i<n;i++){
+  const vr=mII[i]-mI[i]*mI[i],cv=mIp[i]-mI[i]*mp[i];
+  a[i]=cv/(vr+eps);b[i]=mp[i]-a[i]*mI[i];
+ }
+ const ma=aiBox(a,w,h,r),mb=aiBox(b,w,h,r),q=new Float32Array(n);
+ for(let i=0;i<n;i++)q[i]=Math.min(1,Math.max(0,ma[i]*I[i]+mb[i]));
+ return q;
+}
+/* ধার পরিষ্কার: সামান্য কনট্রাস্ট বাড়িয়ে ঝাপসা কিনারার ছায়া কমানো */
+const aiCurve=v=>{const t=Math.min(1,Math.max(0,(v-.08)/.84));return t*t*(3-2*t)};
+async function aiCut(it,onp){
+ aiOnp=onp||null;
+ const bw=it.base.width,bh=it.base.height;
+ const k=Math.min(1,AISIDE/Math.max(bw,bh)),sw=Math.max(1,Math.round(bw*k)),sh=Math.max(1,Math.round(bh*k));
+ const sm=mk(sw,sh),sg=sm.getContext('2d');
+ sg.imageSmoothingQuality='high';sg.drawImage(it.base,0,0,sw,sh);
+ const blob=await PG.blob(sm,'image/png'),tiers=aiTiers();
+ let r=null,err=null;
+ for(let i=Math.min(aiStart,tiers.length-1);i<tiers.length&&!r;i++){
+  try{r=await aiInfer(await aiGet(i),blob);aiStart=i}
+  catch(e){err=e;console.warn('bg-removal tier failed:',tiers[i].id,e);delete aiEng[tiers[i].id];aiStart=i+1}
+ }
+ if(!r){aiStart=0;throw err||new Error('ai')}
+ /* মাস্ক → ছবির মাপে বড় করা (bilinear) */
+ const mc=mk(r.w,r.h),mg=mc.getContext('2d'),md=mg.createImageData(r.w,r.h);
+ for(let i=0;i<r.m.length;i++)md.data[i*4+3]=Math.round(r.m[i]*255);
+ mg.putImageData(md,0,0);
+ const up=mk(sw,sh),ug=up.getContext('2d');
+ ug.imageSmoothingEnabled=true;ug.imageSmoothingQuality='high';ug.drawImage(mc,0,0,sw,sh);
+ const ud=ug.getImageData(0,0,sw,sh).data,sd=sg.getImageData(0,0,sw,sh).data,n=sw*sh;
+ const P=new Float32Array(n),G=new Float32Array(n);
+ for(let i=0;i<n;i++){P[i]=ud[i*4+3]/255;G[i]=(sd[i*4]*.299+sd[i*4+1]*.587+sd[i*4+2]*.114)/255}
+ const rad=Math.max(3,Math.round(Math.max(sw,sh)/170));
+ const Q=aiGuided(G,P,sw,sh,rad,1e-4);
+ const fd=ug.createImageData(sw,sh);
+ for(let i=0;i<n;i++)fd.data[i*4+3]=Math.round(aiCurve(Q[i])*255);
+ const fm=mk(sw,sh);fm.getContext('2d').putImageData(fd,0,0);
+ /* আসল মাপের ছবিতে মাস্ক বসানো */
+ const c=mk(bw,bh),g=c.getContext('2d');
+ g.imageSmoothingQuality='high';g.drawImage(it.base,0,0,bw,bh);
+ g.globalCompositeOperation='destination-in';g.drawImage(fm,0,0,bw,bh);
+ g.globalCompositeOperation='source-over';
  return c;
 }
 const AIBTNS=['#rmbg','#bgAll','#autoAll','#autoCrop'];
