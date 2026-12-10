@@ -349,16 +349,23 @@ function aiLabel(mask,w,h,val){
  }
  return{lab,sizes,touch};
 }
-/* ছোট ছিটকে থাকা টুকরো মুছে ফেলা + ভেতরের ছোট ফুটো ভরাট */
+/* ছোট ছিটকে থাকা টুকরো মুছে ফেলা + ভেতরের ছোট ফুটো ভরাট
+   নিরাপত্তা: কোনো টুকরো মোছা হয় কেবল তখনই যখন সেটা ছোট এবং মূল শরীর থেকে অনেক দূরে।
+   মুখ/হিজাবের কাছাকাছি টুকরো (সরু ফাঁক দিয়ে আলাদা হলেও) কখনো মোছা হয় না। */
 function aiCleanAlpha(a,w,h){
  const n=w*h,fg=new Uint8Array(n);
  for(let i=0;i<n;i++)fg[i]=a[i]>.5?1:0;
  const L=aiLabel(fg,w,h,1);
  let mx=0;for(const s of L.sizes)if(s>mx)mx=s;
- const keep=L.sizes.map(s=>s>=mx*.04);
+ const big=L.sizes.map(s=>s>=mx*.04);
+ const kf=new Float32Array(n);
+ for(let i=0;i<n;i++)if(fg[i]&&big[L.lab[i]])kf[i]=1;
+ const R=Math.max(6,Math.round(Math.max(w,h)/25)),kd=aiBox(kf,w,h,R);
+ const near=new Uint8Array(L.sizes.length);
+ for(let i=0;i<n;i++)if(fg[i]&&kd[i]>1e-4)near[L.lab[i]]=1;
+ const keep=L.sizes.map((s,i)=>big[i]||near[i]===1);
  const dead=new Uint8Array(n);
  for(let i=0;i<n;i++)if(fg[i]&&!keep[L.lab[i]])dead[i]=1;
- /* মরা টুকরোর আশেপাশের নরম পিক্সেলও সরানো (২ পিক্সেল) */
  for(let i=0;i<n;i++){
   if(!dead[i])continue;
   const x=i%w,y=(i-x)/w;
@@ -395,7 +402,7 @@ function aiFgEst(ch,a,w,h){
 }
 
 /* ধার পরিষ্কার: সামান্য কনট্রাস্ট বাড়িয়ে ঝাপসা কিনারার ছায়া কমানো */
-const aiCurve=v=>{const t=Math.min(1,Math.max(0,(v-.15)/.8));return t*t*(3-2*t)};
+const aiCurve=v=>{const t=Math.min(1,Math.max(0,(v-.08)/.84));return t*t*(3-2*t)};
 async function aiCut(it,onp){
  aiOnp=onp||null;aiLastErr='';
  const bw=it.base.width,bh=it.base.height;
