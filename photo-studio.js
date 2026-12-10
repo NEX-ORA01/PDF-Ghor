@@ -241,16 +241,22 @@ const warpC=(q,rt)=>c=>{
 const AISIDE=1024;
 const AICDN=v=>'https://cdn.jsdelivr.net/npm/@huggingface/transformers@'+v;
 const AITIERS=[
- {id:'birefnet',lib:'4.3.1',repo:'wonfy/BiRefNet_lite-ONNX-webgpu',gpu:true,key:'input_image',sig:true,opts:{device:'webgpu',dtype:'fp32',model_file_name:'model_fp16'}},
- {id:'modnet',lib:'3.8.1',repo:'Xenova/modnet',gpu:false,key:'input',sig:false,opts:{device:'wasm',dtype:'fp32'}}
+ {id:'modnet',lib:'3.8.1',repo:'Xenova/modnet',gpu:false,key:'input',sig:false,opts:{device:'wasm',dtype:'fp32'}},
+ {id:'birefnet',lib:'4.3.1',repo:'wonfy/BiRefNet_lite-ONNX-webgpu',gpu:true,key:'input_image',sig:true,opts:{device:'webgpu',dtype:'fp32',model_file_name:'model_fp16'}}
 ];
-let aiLibs={},aiGpuP=null,aiBusy=false,aiWarmed=false,aiStart=0,aiOnp=null,aiLastErr='';
+let aiUsed='',aiLibs={},aiGpuP=null,aiBusy=false,aiWarmed=false,aiStart=0,aiOnp=null,aiLastErr='';
 const aiErrTxt=e=>String((e&&(e.message||e))||e).replace(/\s+/g,' ').slice(0,200);
 const aiEng={};
 const aiLoad=v=>aiLibs[v]||(aiLibs[v]=import(AICDN(v)).catch(e=>{delete aiLibs[v];throw e}));
 /* WebGPU আছে কিনা সত্যিকারের অ্যাডাপ্টার চেয়ে দেখা — না থাকলে ১২০ MB নামানোই হবে না */
 const aiGpu=()=>aiGpuP||(aiGpuP=(async()=>{try{return !!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){return false}})());
-const aiTierList=async()=>{const g=await aiGpu();return AITIERS.filter(t=>!t.gpu||g)};
+const aiTierList=async()=>{
+ const g=await aiGpu();let l=AITIERS.filter(t=>!t.gpu||g);
+ /* পরীক্ষার জন্য: ?ai=modnet বা ?ai=birefnet দিলে শুধু সেই মডেল চলবে */
+ let q='';try{q=new URLSearchParams(location.search).get('ai')||''}catch(e){}
+ if(q){const o=l.filter(t=>t.id===q);if(o.length)l=o}
+ return l;
+};
 /* ডাউনলোডের মোট অগ্রগতি (সব ফাইল মিলিয়ে) */
 const aiProg=()=>{const f={};return p=>{
  if(!p||p.status!=='progress'||!p.total||!aiOnp)return;
@@ -399,7 +405,7 @@ async function aiCut(it,onp){
  const blob=await PG.blob(sm,'image/png'),tiers=await aiTierList();
  let r=null,err=null;
  for(let i=Math.min(aiStart,tiers.length-1);i<tiers.length&&!r;i++){
-  try{r=await aiInfer(await aiGet(tiers[i]),blob);aiStart=i}
+  try{r=await aiInfer(await aiGet(tiers[i]),blob);aiStart=i;aiUsed=tiers[i].id}
   catch(e){err=e;aiLastErr+=(aiLastErr?' | ':'')+tiers[i].id+': '+aiErrTxt(e);console.warn('bg-removal tier failed:',tiers[i].id,e);delete aiEng[tiers[i].id];aiStart=i+1}
  }
  if(!r){aiStart=0;throw err||new Error('ai')}
@@ -466,7 +472,7 @@ async function removeBg(){
  try{
   const c=await aiCut(it,(key,cc,t)=>{if(t)st.textContent=T('মডেল/প্রসেসিং: ','Model / processing: ')+Math.round(cc/t*100)+'%'});
   pushHist(it);it.cut=c;it.rm.mode='ai';changed(it,true);
-  st.textContent=MSG_DONE();
+  st.textContent=MSG_DONE()+' ['+aiUsed+']';
  }catch(e){
   console.error(e);
   pushHist(it);it.rm.mode='color';it.rm.ref=null;changed(it,true);
