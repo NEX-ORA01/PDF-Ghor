@@ -16,7 +16,10 @@ const PG=window.PG={$,$$,C,cb:[],t:(b,e)=>lang==='bn'?b:e};
 const logo='<svg viewBox="0 0 64 64"><path d="M6 31 32 7l26 24v27H6z" fill="#0f766e"/><path d="M24 24H42V29H30V34H39V39H30V49H24Z" fill="#fff"/></svg>';
 
 const A=(f,b,e)=>'<a href="'+P+f+'" data-t="'+b+'|'+e+'">'+b+'</a>';
-const H=$('#app-header');if(H)H.innerHTML='<header class="hd"><div class="wrap hdi"><a class="logo" href="'+P+'">'+logo+'<span>PDF ঘর</span></a><button class="burger" aria-label="Menu">☰</button><nav id="nav">'+A('editor','PDF এডিটর','PDF Editor')+A('merge-pdf','মার্জ','Merge')+A('split-pdf','স্প্লিট ও সাজান','Split & reorder')+A('compress-image','ছবি কমপ্রেস','Compress image')+'<div class="dd cv"><button class="ddb" data-t="কনভার্ট ▾|Convert ▾">কনভার্ট ▾</button><div class="menu">'+A('jpg-to-pdf','JPG → PDF','JPG → PDF')+A('pdf-to-jpg','PDF → JPG','PDF → JPG')+A('pdf-to-ppt','PDF → PPT','PDF → PPT')+A('pdf-to-word','PDF → Word','PDF → Word')+'</div></div><div class="dd"><button class="ddb" data-t="সব টুল ▾|All tools ▾">সব টুল ▾</button><div class="menu">'+TOOLS.map(t=>A(t[0],t[1],t[2])).join('')+A('tools','সব টুল দেখুন →','See all tools →')+'</div></div>'+A('guides','গাইড','Guides')+(matchMedia('(pointer:coarse)').matches&&innerWidth<900?'':A('my-qr','My QR','My QR'))+'</nav><span class="sp"></span><div class="seg"><button data-lg="bn">বাংলা</button><button data-lg="en">EN</button></div></div></header>';
+/* "সব টুল" মেগা মেনু: ক্যাটাগরি অনুযায়ী সাজানো, আইকনসহ (কম্পিউটারে চওড়া প্যানেল, ফোনে মেনুর ভেতরেই তালিকা) */
+const MG=[['PDF টুল','PDF tools',['editor','merge-pdf','split-pdf','rotate-pdf','pdf-page-number-watermark']],['কনভার্ট','Convert',['jpg-to-pdf','pdf-to-jpg','pdf-to-ppt','pdf-to-word']],['ছবি','Images',['compress-image','image-to-kb','passport-photo','signature-resize']],['প্রিন্ট ও ফটো','Print & photo',['nid-print','photo-studio','photo-print']]];
+const MEGA=()=>'<div class="dd mega"><button class="ddb" data-t="সব টুল ▾|All tools ▾">সব টুল ▾</button><div class="menu"><div class="wrap mg">'+MG.map(g=>'<div><h4 data-t="'+g[0]+'|'+g[1]+'">'+g[0]+'</h4>'+g[2].map(id=>{const t=TOOLS.find(x=>x[0]===id);return '<a href="'+P+t[0]+'" style="--c:'+t[5]+';--bg:'+t[6]+'"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t[7]+'</svg></span><span data-t="'+t[1]+'|'+t[2]+'">'+t[1]+'</span></a>'}).join('')+'</div>').join('')+'</div>'+A('tools','সব টুল দেখুন →','See all tools →').replace('<a ','<a class="mgall" ')+'</div></div>';
+const H=$('#app-header');if(H)H.innerHTML='<header class="hd"><div class="wrap hdi"><a class="logo" href="'+P+'">'+logo+'<span>PDF ঘর</span></a><button class="burger" aria-label="Menu">☰</button><nav id="nav">'+A('editor','PDF এডিটর','PDF Editor')+A('merge-pdf','মার্জ','Merge')+A('split-pdf','স্প্লিট ও সাজান','Split & reorder')+A('compress-image','ছবি কমপ্রেস','Compress image')+'<div class="dd cv"><button class="ddb" data-t="কনভার্ট ▾|Convert ▾">কনভার্ট ▾</button><div class="menu">'+A('jpg-to-pdf','JPG → PDF','JPG → PDF')+A('pdf-to-jpg','PDF → JPG','PDF → JPG')+A('pdf-to-ppt','PDF → PPT','PDF → PPT')+A('pdf-to-word','PDF → Word','PDF → Word')+'</div></div>'+MEGA()+A('guides','গাইড','Guides')+(matchMedia('(pointer:coarse)').matches&&innerWidth<900?'':A('my-qr','My QR','My QR'))+'</nav><span class="sp"></span><div class="seg"><button data-lg="bn">বাংলা</button><button data-lg="en">EN</button></div></div></header>';
 const col=(h,hb,items)=>'<div><h4 data-t="'+hb+'|'+h+'">'+hb+'</h4>'+items.map(i=>A(i[0],i[1],i[2])).join('')+'</div>';
 const T2=n=>TOOLS.filter(t=>n.includes(t[0]));
 const F=$('#app-footer');if(F)F.innerHTML='<footer><div class="wrap"><div class="fcols">'+col('Product','প্রোডাক্ট',[['','হোম','Home'],['editor','PDF এডিটর','PDF Editor'],['tools','সব টুল','All tools'],['guides','গাইড','Guides']])+col('Convert','কনভার্ট',T2(['jpg-to-pdf','pdf-to-jpg','pdf-to-ppt','pdf-to-word']))+col('Organize','সাজান',T2(['merge-pdf','split-pdf','rotate-pdf','pdf-page-number-watermark']))+col('Image','ছবি',T2(['compress-image','image-to-kb','passport-photo','photo-studio','photo-print','signature-resize','nid-print']))+col('Legal','আইনি',[['privacy','প্রাইভেসি পলিসি','Privacy Policy'],['terms','শর্তাবলী','Terms of Use'],['disclaimer','দাবিত্যাগ','Disclaimer']])+col('Company','কোম্পানি',[['about','আমাদের সম্পর্কে','About us'],['contact','যোগাযোগ','Contact us']])+'</div><div class="fbar"><select id="fl"><option value="en">English</option><option value="bn">বাংলা</option></select><a href="#" id="ckset" style="color:#cbd5e1" data-t="কুকি সেটিংস|Cookie settings">কুকি সেটিংস</a><span>© '+new Date().getFullYear()+' PDF ঘর — <span data-t="আপনার ফাইল ব্রাউজারেই থাকে|Your files stay in your browser">আপনার ফাইল ব্রাউজারেই থাকে</span></span></div></div></footer>';
@@ -75,27 +78,6 @@ PG.fileResult=(box,blob,name,note,nodes,reset)=>{const T=PG.t,u=URL.createObject
  box.innerHTML='<div class="res-h"><span class="ok">✓</span><div><b>'+T('ফাইল তৈরি — ডাউনলোডের আগে দেখে নিন','Ready — check it before you download')+'</b><br><small>'+PG.fmt(blob.size)+(note?' · '+note:'')+'</small></div></div><div class="grid" id="rgrid"></div><div class="bar"><a class="btn pri big" download="'+name+'" href="'+u+'">'+T('ডাউনলোড করুন','Download')+'</a><button class="btn big" id="rnew">'+T('নতুন করে শুরু','Start over')+'</button></div>';
  const g=$('#rgrid',box);(nodes||[]).forEach(n=>g.appendChild(n));$('#rnew',box).onclick=()=>{box.classList.add('hidden');box.innerHTML='';reset&&reset()};box.scrollIntoView({behavior:'smooth',block:'start'})};
 PG.i18n();PG.busy();
-})();
-/* SupportKori widget (editor page e dekhabe na) */
-(function(){
-  if(/\/(editor|edit)(\.html)?\/?$/.test(location.pathname))return;
-  function add(){
-    if(document.querySelector('script[src*="supportkori.com/widget.js"]'))return;
-    var s=document.createElement('script');
-    s.src='https://www.supportkori.com/widget.js';
-    s.async=true;
-    s.setAttribute('data-id','pdfghor');
-    s.setAttribute('data-message','Support Us');
-    s.setAttribute('data-color','#10B981');
-    s.setAttribute('data-position','right');
-    document.body.appendChild(s);
-    /* panel ছোট করা (default 350x550) */
-    var st=document.createElement('style');
-    st.textContent='.sk-widget-iframe-container{width:300px!important;height:min(420px,calc(100vh - 110px))!important;max-width:calc(100vw - 24px)!important;bottom:72px!important}'
-      +'.sk-widget-btn{padding:8px 14px!important;font-size:13px!important}';
-    document.head.appendChild(st);
-  }
-  if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
 })();
 /* দোকানের ইনবক্স: My QR বানানো থাকলে (শুধু কম্পিউটারে) যেকোনো পেজে ছবি গ্রহণ চালু রাখে */
 (function(){try{if(window.PGShop||!localStorage.getItem('pg-shop')||(matchMedia('(pointer:coarse)').matches&&innerWidth<900))return;

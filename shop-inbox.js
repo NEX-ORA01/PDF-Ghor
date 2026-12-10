@@ -75,7 +75,7 @@ let tt;function toast(m){if(window.PG&&PG.toast){PG.toast(m);return}let e=docume
 
 /* ---------- ইউআই ---------- */
 let chip=null,dlg=null,tab='nid',sel=new Set(),urls=[],cache=[];
-const css='.pgsh-chip{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:999px;padding:9px 14px;font:600 14px/1 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px -6px rgba(15,23,42,.35)}'
+const css='.pgsh-chip{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:999px;padding:9px 14px;font:600 14px/1 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px -6px rgba(15,23,42,.35)}'
 +'.pgsh-chip i{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:block}.pgsh-chip.on i{background:#16a34a}.pgsh-chip.wait i{background:#f59e0b}.pgsh-chip.off i{background:#dc2626}'
 +'.pgsh-chip b{background:#0f766e;color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:none;align-items:center;justify-content:center;font-size:12px}.pgsh-chip b.has{display:inline-flex}'
 +'.pgsh-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:72px;z-index:80;background:#0f172a;color:#fff;border-radius:10px;padding:10px 16px;font:500 14px "Noto Sans Bengali",system-ui,sans-serif;display:none}'
@@ -90,7 +90,7 @@ const css='.pgsh-chip{position:fixed;left:16px;bottom:16px;z-index:60;display:fl
 +'.pgsh-f{padding:10px 16px;border-top:1px solid #e2e8f0;color:#64748b;font-size:12.5px}';
 function ui(){if(chip||coarse||!get())return;
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
- chip=document.createElement('button');chip.type='button';chip.className='pgsh-chip';chip.innerHTML='<i></i><span>'+T('কাস্টমার ফোল্ডার','Customer folder')+'</span><b></b>';chip.onclick=openDlg;if(window.PGInboxPos)chip.style.cssText+=window.PGInboxPos;document.body.appendChild(chip);
+ chip=document.createElement('button');chip.type='button';chip.className='pgsh-chip';chip.innerHTML='<i></i><span>'+T('কাস্টমার ফোল্ডার','Customer folder')+'</span><b></b>';chip.onclick=openDlg;document.body.appendChild(chip);
  dlg=document.createElement('dialog');dlg.className='pgsh';dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]});document.body.appendChild(dlg);
  chipUpd();refresh()}
 function stText(){const s=state();if(!s.enabled)return T('বন্ধ','Off');
