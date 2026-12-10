@@ -244,7 +244,8 @@ const AITIERS=[
  {id:'birefnet',repo:'wonfy/BiRefNet_lite-ONNX-webgpu',gpu:true,key:'input_image',sig:true,opts:{device:'webgpu',dtype:'fp32',model_file_name:'model_fp16'}},
  {id:'modnet',repo:'Xenova/modnet',gpu:false,key:'input',sig:false,opts:{}}
 ];
-let aiLib=null,aiBusy=false,aiWarmed=false,aiStart=0,aiOnp=null;
+let aiLib=null,aiBusy=false,aiWarmed=false,aiStart=0,aiOnp=null,aiLastErr='';
+const aiErrTxt=e=>String((e&&(e.message||e))||e).replace(/\s+/g,' ').slice(0,140);
 const aiEng={};
 const aiLoad=()=>aiLib||(aiLib=import(AILIB).catch(e=>{aiLib=null;throw e}));
 const aiTiers=()=>AITIERS.filter(t=>!t.gpu||(typeof navigator!=='undefined'&&navigator.gpu));
@@ -334,10 +335,11 @@ async function aiCut(it,onp){
  let r=null,err=null;
  for(let i=Math.min(aiStart,tiers.length-1);i<tiers.length&&!r;i++){
   try{r=await aiInfer(await aiGet(i),blob);aiStart=i}
-  catch(e){err=e;console.warn('bg-removal tier failed:',tiers[i].id,e);delete aiEng[tiers[i].id];aiStart=i+1}
+  catch(e){err=e;aiLastErr=tiers[i].id+': '+aiErrTxt(e);console.warn('bg-removal tier failed:',tiers[i].id,e);delete aiEng[tiers[i].id];aiStart=i+1}
  }
  if(!r){aiStart=0;throw err||new Error('ai')}
  /* মাস্ক → ছবির মাপে বড় করা (bilinear) */
+ try{
  const mc=mk(r.w,r.h),mg=mc.getContext('2d'),md=mg.createImageData(r.w,r.h);
  for(let i=0;i<r.m.length;i++)md.data[i*4+3]=Math.round(r.m[i]*255);
  mg.putImageData(md,0,0);
@@ -357,6 +359,7 @@ async function aiCut(it,onp){
  g.globalCompositeOperation='destination-in';g.drawImage(fm,0,0,bw,bh);
  g.globalCompositeOperation='source-over';
  return c;
+ }catch(e){aiLastErr='post: '+aiErrTxt(e);throw e}
 }
 const AIBTNS=['#rmbg','#bgAll','#autoAll','#autoCrop'];
 const setBusyBtns=b=>AIBTNS.forEach(x=>{const e=$(x);if(e)e.disabled=b});
@@ -378,7 +381,7 @@ async function removeBg(){
  }catch(e){
   console.error(e);
   pushHist(it);it.rm.mode='color';it.rm.ref=null;changed(it,true);
-  st.textContent=MSG_OFF();
+  st.textContent=MSG_OFF()+(aiLastErr?' ['+aiLastErr+']':'');
  }finally{aiBusy=false;setBusyBtns(false)}
 }
 
