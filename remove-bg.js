@@ -247,7 +247,8 @@ async function load(files){
  const k=Math.min(1,4000/Math.max(bmp.width,bmp.height));
  base=mk(bmp.width*k,bmp.height*k);base.getContext('2d').drawImage(bmp,0,0,base.width,base.height);
  name=f.name.replace(/\.[^.]+$/,'')||'photo';cut=null;busy=true;
- $('#drop').classList.add('hidden');$('#work').classList.remove('hidden');$('#dl').disabled=true;$('#again').disabled=true;paint();
+ $('#drop').classList.add('hidden');$('#work').classList.remove('hidden');$('#dl').disabled=true;$('#again').disabled=true;
+ const o=$('#orig');o.width=base.width;o.height=base.height;o.getContext('2d').drawImage(base,0,0);paint();
  st.textContent=T('কাজ চলছে… প্রথমবার মডেল নামবে, একটু সময় লাগবে।','Working… the model downloads the first time, please wait.');
  try{
   cut=await aiCut({base},(k2,c,t)=>{if(t)st.textContent=T('মডেল নামছে: ','Downloading model: ')+Math.round(c/t*100)+'%'});
@@ -257,8 +258,10 @@ async function load(files){
 }
 PG.drop($('#drop'),$('#inp'),load);
 $('#again').onclick=()=>{base=cut=null;$('#inp').value='';$('#work').classList.add('hidden');$('#drop').classList.remove('hidden')};
-document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;paint()});
-$('#bgc').oninput=e=>{bg=e.target.value;paint()};
+const mark=el=>document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===el));
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;mark(b);paint()});
+document.addEventListener('paste',e=>{const f=[...((e.clipboardData||{}).files||[])];if(f.length){e.preventDefault();load(f)}});
+$('#bgc').oninput=e=>{bg=e.target.value;mark(e.target);paint()};
 $('#dl').onclick=()=>out.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'-no-bg.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
 PG.title={bn:'Remove BG — ছবির ব্যাকগ্রাউন্ড রিমুভ ফ্রি | PDF ঘর',en:'Remove BG — Free Image Background Remover Online | PDF Ghor'};
 })();
