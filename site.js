@@ -79,7 +79,7 @@ PG.fileResult=(box,blob,name,note,nodes,reset)=>{const T=PG.t,u=URL.createObject
  const g=$('#rgrid',box);(nodes||[]).forEach(n=>g.appendChild(n));$('#rnew',box).onclick=()=>{box.classList.add('hidden');box.innerHTML='';reset&&reset()};box.scrollIntoView({behavior:'smooth',block:'start'})};
 PG.i18n();PG.busy();
 (()=>{const f=document.getElementById('find');if(!f)return;const q=document.getElementById('findq'),r=document.getElementById('findr');
-const hits=()=>{const w=q.value.toLowerCase().split(/\s+/).filter(Boolean);return w.length?TOOLS.filter(t=>{const s=(t[0]+' '+t[1]+' '+t[2]+' '+t[3]+' '+t[4]).toLowerCase();return w.every(x=>s.includes(x))}):[]};
+const hits=()=>{const w=q.value.toLowerCase().split(/\s+/).filter(Boolean);const name=t=>(t[0]+' '+t[1]+' '+t[2]).toLowerCase(),score=t=>w.every(x=>name(t).includes(x))?0:1;return w.length?TOOLS.filter(t=>{const s=(name(t)+' '+t[3]+' '+t[4]+(t[0]==='remove-bg'?' bg remove remove background remover':'')).toLowerCase();return w.every(x=>s.includes(x))}).sort((a,b)=>score(a)-score(b)||(b[0]==='remove-bg')-(a[0]==='remove-bg')):[]};
 const draw=()=>{if(!q.value.trim()){r.classList.add('hidden');return}const h=hits();r.innerHTML=h.length?h.map(t=>'<a href="'+P+t[0]+'">'+PG.t(t[1],t[2])+'</a>').join(''):'<p>'+PG.t('কোনো টুল পাওয়া যায়নি','No tool found')+'</p>';r.classList.remove('hidden')};
 q.addEventListener('input',draw);q.addEventListener('focus',draw);
 f.addEventListener('submit',e=>{e.preventDefault();const h=hits();if(h.length)location.href=P+h[0][0];else if(q.value.trim())draw();else location.hash='tools'});

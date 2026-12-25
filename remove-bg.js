@@ -260,5 +260,5 @@ $('#again').onclick=()=>{base=cut=null;$('#inp').value='';$('#work').classList.a
 document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;paint()});
 $('#bgc').oninput=e=>{bg=e.target.value;paint()};
 $('#dl').onclick=()=>out.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'-no-bg.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
-PG.title={bn:'ছবির ব্যাকগ্রাউন্ড রিমুভ করুন — ফ্রি | PDF ঘর',en:'Remove Image Background — Free | PDF Ghor'};
+PG.title={bn:'Remove BG — ছবির ব্যাকগ্রাউন্ড রিমুভ ফ্রি | PDF ঘর',en:'Remove BG — Free Image Background Remover Online | PDF Ghor'};
 })();
