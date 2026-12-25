@@ -70,3 +70,13 @@ html[lang=en] .hdi nav{gap:2px}
 .dd.mega .menu a{display:flex;align-items:center;gap:10px;padding:5px 6px;font-size:14px;line-height:1.25;white-space:nowrap}
 .mi{flex:none;width:24px;height:24px;border-radius:7px;background:var(--bg);color:var(--c);display:grid;place-items:center}.mi svg{width:14px;height:14px}
 @media(max-width:900px){.dd.mega::after{display:none}.dd.mega .menu{position:static;padding:4px 0 0;box-shadow:none;border:0}.dd.mega .menu .wrap{padding:0}.mg{grid-template-columns:1fr;gap:8px}.dd.mega .menu a{min-height:40px;padding:5px 8px;font-size:15px;white-space:normal}.mi{width:28px;height:28px}.mi svg{width:16px;height:16px}.mg h4{padding:0 8px}}
+
+.find{position:relative;display:flex;gap:8px;max-width:600px;margin:0 auto;text-align:left}
+.find input{flex:1;min-width:0;min-height:50px;padding:0 16px;border:1.5px solid var(--bd);border-radius:12px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.find input:focus{border-color:var(--g);outline:2px solid var(--g);outline-offset:1px}
+.find button{min-height:50px;padding:0 22px;border-radius:12px;white-space:nowrap}
+.findr{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:9;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,.14);padding:6px}
+.findr a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink)}
+.findr a:hover,.findr a:focus{background:#f1f5f9}
+.findr p{margin:0;padding:10px 12px;color:var(--mut)}
+@media(min-width:901px){html[lang=en] .hdi nav>a,html[lang=en] .ddb{padding:8px 7px}}
