@@ -69,7 +69,7 @@ async function submit(e){e.preventDefault();const v=read();if(v.err||v.botcheck)
   try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:C.web3formsKey,subject:'New order — PDF Ghor Format Shop ('+v.name+')',from_name:'PDF Ghor Shop',name:v.name,email:v.email,message:m})}),j=await r.json();
    if(!j.success)throw 0;cart.clear();d.dataset.state='done';render();drawOrder();return}
   catch(x){b.disabled=false;$('#oerr').textContent=T('পাঠানো যায়নি — নেট দেখে আবার চেষ্টা করুন, অথবা WhatsApp-এ পাঠান','Could not send — check your connection and retry, or use WhatsApp');return}}
- window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(C.email||'')+'&su='+encodeURIComponent('New order — PDF Ghor Format Shop')+'&body='+encodeURIComponent(m),'_blank')}
+ window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent((C.shopEmail||C.email)||'')+'&su='+encodeURIComponent('New order — PDF Ghor Format Shop')+'&body='+encodeURIComponent(m),'_blank')}
 function openOrder(){if(!count())return;const d=mkDlg('od');d.dataset.state='';d.innerHTML='<div class="sdh"><b>'+T('অর্ডার সম্পন্ন করুন','Complete your order')+'</b><button class="sdx" aria-label="Close">✕</button></div><div class="sdb"></div>';d.querySelector('.sdx').onclick=()=>d.close();drawOrder();d.showModal()}
 document.addEventListener('click',e=>{
  const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;render();return}
