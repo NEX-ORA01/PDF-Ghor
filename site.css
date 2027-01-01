@@ -101,3 +101,8 @@ html[lang=en] .hdi nav{gap:2px}
 .sw.on{outline:3px solid var(--g);outline-offset:2px}
 .rb-dl{padding-left:48px;padding-right:48px;border-radius:14px}
 @media(max-width:640px){.rb-two{grid-template-columns:1fr}.rb-hero h1{font-size:28px}.rb-up{padding:16px 32px}}
+
+.fbcard{margin-top:32px;border:1px solid #3b4150;border-radius:16px;overflow:hidden;background:#1f232b}.fbcov{height:110px;background:#0f766e url(/og-image.png) center/contain no-repeat}
+.fbrow{display:flex;align-items:center;gap:16px;padding:0 20px 16px;flex-wrap:wrap}.fblogo{width:64px;height:64px;border-radius:50%;border:3px solid #1f232b;background:#fff;margin-top:-28px;flex:none;object-fit:cover}
+.fbtxt{flex:1;min-width:200px;padding-top:10px;display:flex;flex-direction:column;gap:2px}.fbtxt b{font-size:17px}.fbtxt span{color:#cbd5e1;font-size:14px}
+.fbbtn{display:inline-flex;align-items:center;gap:8px;background:#1877f2;color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:999px;margin-top:10px}.fbbtn:hover{background:#0f63d4}
