@@ -1,6 +1,6 @@
 /* ===== PDF ঘর — নিজের তথ্য এখানে ===== */
 window.PG_CONFIG={
-  email:'helplinepdfghor@gmail.com',   // Contact পেজে এই ইমেইল দেখাবে
+  email:'support@pdfghor.xyz',   // Contact পেজে এই ইমেইল দেখাবে
   shopWhatsapp:'8801309771853',   // ফরম্যাট শপ: আপনার WhatsApp নম্বর, দেশ-কোডসহ (যেমন 8801XXXXXXXXX)
   shopBkash:'01309771853',      // গ্রাহক এই bKash নম্বরে Send Money করবে
   shopNagad:'',      // Nagad নম্বর (না থাকলে খালি রাখুন)
